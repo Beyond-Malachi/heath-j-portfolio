@@ -3,12 +3,12 @@ import './App.css';
 
 function ReinforcePositiveAttitude() {
   const wordList = [
-    "Lucky", "Successful", "Dynamic", "Enthusiastic", "Happy",
-    "Joyful", "Vibrant", "Optimistic", "Confident", "Radiant",
-    "Grateful", "Inspiring", "Passionate", "Cheerful", "Energetic",
-    "Creative", "Motivated", "Compassionate", "Resilient", "Brilliant",
-    "Charismatic", "Generous", "Harmonious", "Ambitious", "Courageous",
-    "Friendly", "Hopeful", "Kind-hearted", "Positive", "Thriving"
+    "lucky", "successful", "dynamic", "enthusiastic", "happy",
+    "joyful", "vibrant", "optimistic", "confident", "radiant",
+    "grateful", "inspired", "passionate", "cheerful", "energetic",
+    "creative", "motivated", "compassionate", "resilient", "brilliant",
+    "charismatic", "generous", "harmonious", "focused", "courageous",
+    "friendly", "hopeful", "kind-hearted", "positive", "driven"
   ];
 
   const [index, setIndex] = useState(0);
@@ -22,7 +22,6 @@ function ReinforcePositiveAttitude() {
       <div>
         Today, I feel {wordList[index]}
       </div>
-      <button onClick={moveToNextWord}>Next Word</button>
     </>
   );
 }
