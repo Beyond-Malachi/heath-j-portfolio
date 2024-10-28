@@ -27,4 +27,4 @@ function ReinforcePositiveAttidue() {
 
 
 
-export default App
+export default ReinforcePositiveAttidue
