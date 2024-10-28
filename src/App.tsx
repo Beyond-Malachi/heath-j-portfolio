@@ -20,6 +20,7 @@ function ReinforcePositiveAttitude() {
   return (
     <>
       <div>
+        version Abate
         Today, I feel {wordList[index]}
       </div>
     </>
