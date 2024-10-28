@@ -23,7 +23,7 @@ function ReinforcePositiveAttitude() {
         Today, I feel {wordList[index]}
       </div>
     </>
-  )
+  );
 }
 
 
