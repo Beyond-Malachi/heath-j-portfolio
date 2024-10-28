@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 
-function ReinforcePositiveAttidue() {
+function ReinforcePositiveAttitude() {
   const wordList = ["Lucky", "Successful", "Dynamic", "Enthusiastic", "Happy", 
                     "Joyful",  "Vibrant", "Optimistic", "Confident", "Radiant", 
                     "Grateful", "Inspiring", "Passionate", "Cheerful", "Energetic", 
@@ -11,7 +11,7 @@ function ReinforcePositiveAttidue() {
 
   const [index, setIndex] = useState(0);
 
-  const MoveToNextWord () => {
+  const MoveToNextWord = () => {
     setIndex(index+1);
     if (index == wordList.length) { setIndex(0) };
   };
@@ -27,4 +27,4 @@ function ReinforcePositiveAttidue() {
 
 
 
-export default ReinforcePositiveAttidue
+export default ReinforcePositiveAttitude
