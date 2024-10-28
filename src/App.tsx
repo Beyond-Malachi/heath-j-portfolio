@@ -20,7 +20,7 @@ function ReinforcePositiveAttitude() {
   return (
     <>
       <div>
-        version Abate
+        <p>version Abate</p>
         Today, I feel {wordList[index]}
         <button onClick={moveToNextWord}>Refresh Mood</button>
       </div>
