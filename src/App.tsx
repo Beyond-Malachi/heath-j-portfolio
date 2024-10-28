@@ -7,13 +7,14 @@ function ReinforcePositiveAttitude() {
                     "Grateful", "Inspiring", "Passionate", "Cheerful", "Energetic", 
                     "Creative", "Motivated", "Compassionate", "Resilient", "Brilliant", 
                     "Charismatic", "Generous", "Harmonious", "Ambitious", "Courageous", 
-                    "Friendly", "Hopeful", "Kind-hearted", "Positive", "Thriving"]
+                    "Friendly", "Hopeful", "Kind-hearted", "Positive", "Thriving"];
 
   const [index, setIndex] = useState(0);
 
   const MoveToNextWord = () => {
     setIndex(index+1);
-    if (index == wordList.length) { setIndex(0) };
+    if (index == wordList.length) 
+      { setIndex(0) };
   };
   
   return (
@@ -28,3 +29,4 @@ function ReinforcePositiveAttitude() {
 
 
 export default ReinforcePositiveAttitude
+
