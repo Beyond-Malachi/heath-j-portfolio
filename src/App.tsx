@@ -33,9 +33,9 @@ function DisplayPortfolioHomepage() {
   const [selectedProject, setSelectedProject] = useState(null);
   
   const projects = [
-    { projectID: 1, title: 'Project 1', description: 'Details about project 1' },
-    { projectID: 2, title: 'Project 2', description: 'Details about project 2' },
-    { projectID: 3, title: 'Project 3', description: 'Details about project 3' },
+    { id: 1, title: 'Project 1', description: 'Details about project 1' },
+    { id: 2, title: 'Project 2', description: 'Details about project 2' },
+    { id: 3, title: 'Project 3', description: 'Details about project 3' },
   ];
 
   return (
