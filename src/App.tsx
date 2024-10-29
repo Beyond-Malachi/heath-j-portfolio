@@ -64,7 +64,7 @@ function DisplayPortfolioHomepage() {
 
       <section className="contact-details">
         <p>
-        <a href="linkedin.com/in/heath-jeffrey-334a4893" target="_blank" rel="noopener noreferrer">
+        <a href="https://www.linkedin.com/in/heath-jeffrey-334a4893/" target="_blank" rel="noopener noreferrer">
           <i className="fab fa-linkedin"></i>
         </a>
         <a href="https://github.com/Beyond-Malachi" target="_blank" rel="noopener noreferrer">
