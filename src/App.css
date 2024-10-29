@@ -43,13 +43,13 @@
 }
 
 .contact-details a {
-  margin: 0 7px;
+  margin: 0 10px;
 }
 
 
 /* ---------- PROJECTS ----------*/
 .projects {
-  min-height: 750PX;  /* FOR TESTING PURPOSES ONLY */
+  min-height: 500px;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
@@ -57,7 +57,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  padding: 5px;
+  margin: 5px;
   gap: 10px;
 }
 
@@ -68,14 +68,14 @@
 
 /* ---------- TESTIMONIALS ----------*/
 .testimonials {
-  min-height: 250px;  /* FOR TESTING PURPOSES ONLY */
+  min-height: 200px;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
 
 /* ---------- BLOG ----------*/
 .blog {
-  min-height: 250px;  /* FOR TESTING PURPOSES ONLY */
+  min-height: 200px;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
