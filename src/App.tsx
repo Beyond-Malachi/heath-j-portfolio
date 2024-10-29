@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import './App.css';
 
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+}
+
 /*
 function ReinforcePositiveAttitude() {
   const wordList = [
