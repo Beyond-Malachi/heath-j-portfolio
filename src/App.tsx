@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import './App.css';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faLinkedin, faGithub, faEmail } from '@fortawesome/free-brands-svg-icons';
 
 interface Project {
   id: number;
@@ -63,6 +65,15 @@ function DisplayPortfolioHomepage() {
       </header>
 
       <section className="contact-details">
+        
+        <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer">
+          <FontAwesomeIcon icon={faLinkedin} />
+        </a>
+        
+        <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer">
+          <FontAwesomeIcon icon={faGithub} />
+        </a>
+        <p></p>
         <p>Email: heath.jeffrey@gmail.com</p>
         <p>LinkedIn: <a href="linkedin.com/in/heath-jeffrey-334a4893">Heath Jeffrey</a></p>
         <p>GitHub: <a href="https://github.com/Beyond-Malachi">Beyond-Malachi</a></p>
