@@ -25,6 +25,12 @@
   color: var(--font-main-color);
 }
 
+:target::before {
+  content: "";
+  display: block;
+  height: 70px;
+  margin-top: -70px;
+
 
 /* ---------- QUICK LINKS (INTERNAL) ----------*/
 .quick-links {
