@@ -3,9 +3,11 @@
   --style-color-light: #d9d9d9;
   --style-color-dark: #546e7a;
   --shadow-color: #2070C0;
+  
   --font-color-main: #000033;
   --font-color-sub: #33a2ff;;
   --font-color-highlight: #ff33ff;
+  
 }
 
 #root {
@@ -19,16 +21,18 @@
   font-family: Calibri, sans-serif;
   margin: 0;
   padding: 0;
+  background-color: var(--bg-color);
+  color: var(--font-color-main);
 }
 
 .quick-links {
   position: fixed;
   bottom: 0;
   width: 100%;
-  background-color: var(--bg-color);
+  background-color: var(--style-color-dark);
   padding: 10px 0;
   text-align: center;
-  box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+  box-shadow: 0 -2px 5px var(--shadow-color);
 }
 
 .quick-links ul {
