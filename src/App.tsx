@@ -70,8 +70,8 @@ function DisplayPortfolioHomepage() {
         <a href="https://github.com/Beyond-Malachi" target="_blank" rel="noopener noreferrer">
           <i className="fab fa-github"></i>
         </a>
-        <a href="heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
-          <i className="fab fa-envelope"></i>
+        <a href="mailto:heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
+          <i className="fab fa-envelope"></i>: heath.jeffrey@gmail.com
         </a></p>
       </section>
 
