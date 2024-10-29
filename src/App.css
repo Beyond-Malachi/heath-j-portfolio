@@ -57,7 +57,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  padding: 2px;
+  padding: 5px;
   gap: 10px;
 }
 
