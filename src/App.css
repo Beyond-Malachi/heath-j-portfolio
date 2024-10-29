@@ -1,12 +1,12 @@
 :root {  
   --bg-color: #ffffff;
   --style-color-light: #d9d9d9;
-  --style-color-dark: #355B70;
+  --style-color-dark: #355070;
   --shadow-color: #2070C0;
   
   --font-color-main: #000033;
   --font-color-sub: #33a2ff;;
-  --font-color-highlight: #ffaaff;
+  --font-color-highlight: #e0e0ff;
   
 }
 
@@ -29,6 +29,8 @@
 .quick-links {
   position: fixed;
   bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
   background-color: var(--style-color-dark);
   padding: 10px 0;
@@ -66,7 +68,7 @@
 }
 
 .contact-details a {
-  margin: 0 50px;
+  margin: 0 10px;
 }
 
 .projects {
