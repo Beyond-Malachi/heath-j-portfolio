@@ -1,7 +1,7 @@
 #root {
-  --main-bg-color: #f0f0f0;
-  --main-style-color: #3498db;
-  --secondary-style-color: #2ecc71;
+  --main-bg-color: #000000;
+  --main-style-color: #2299aa;
+  --secondary-style-color: #22aa99;
   
   max-width: 1280px;
   margin: 0 auto;
