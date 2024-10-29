@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import './App.css';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLinkedin, faGithub, faEmail } from '@fortawesome/free-brands-svg-icons';
 
 interface Project {
   id: number;
