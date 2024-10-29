@@ -1,4 +1,4 @@
-#root {
+:root {  
   --bg-color: #ffffff;
   --style-color-light: #d9d9d9;
   --style-color-dark: #546e7a;
@@ -6,7 +6,9 @@
   --font-color-main: #000033;
   --font-color-sub: #33a2ff;;
   --font-color-highlight: #ff33ff;
-  
+}
+
+#root {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
