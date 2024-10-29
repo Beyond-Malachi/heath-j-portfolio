@@ -64,16 +64,16 @@ function DisplayPortfolioHomepage() {
 
       <section className="contact-details">
         
-        <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer">
-          <FontAwesomeIcon icon={faLinkedin} />
+        <a href="linkedin.com/in/heath-jeffrey-334a4893" target="_blank" rel="noopener noreferrer">
+          <i className="fab fa-linkedin"></i>
         </a>
         
         <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer">
-          <FontAwesomeIcon icon={faGithub} />
+          <i className="fab fa-github"></i>
         </a>
         <p></p>
         <p>Email:<a href="heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
-          <FontAwesomeIcon icon={faEmail} />heath.jeffrey@gmail.com
+          <i className="fab fa-email">heath.jeffrey@gmail.com</i>
         </a></p>
         <p>LinkedIn: <a href="linkedin.com/in/heath-jeffrey-334a4893">Heath Jeffrey</a></p>
         <p>GitHub: <a href="https://github.com/Beyond-Malachi">Beyond-Malachi</a></p>
