@@ -49,7 +49,7 @@
 
 /* ---------- PROJECTS ----------*/
 .projects {
-  min-height: 1200px;
+  min-height: 750PX;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
@@ -68,14 +68,14 @@
 
 /* ---------- TESTIMONIALS ----------*/
 .testimonials {
-  min-height: 500px;
+  min-height: 250px;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
 
 /* ---------- BLOG ----------*/
 .blog {
-  min-height: 500px;
+  min-height: 250px;  /* FOR TESTING PURPOSES ONLY */
   padding: 20px;
 }
 
@@ -108,6 +108,7 @@
 .quick-links a {
   text-decoration: none;
   color: var(--font-color-highlight);
+  font-size: 125%;
 }
 
 
