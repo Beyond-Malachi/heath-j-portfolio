@@ -79,7 +79,7 @@ function DisplayPortfolioHomepage() {
               <h3>{selectProject.title}</h3>
               <p>{selectedProject.description}</p>
             </div>
-          ) : {
+            ) : (
             <p>Select a project to see details</p>
           )}
         </div>
