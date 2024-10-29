@@ -74,8 +74,8 @@ function DisplayPortfolioHomepage() {
           <FontAwesomeIcon icon={faGithub} />
         </a>
         <p></p>
-        <p>Email:<a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer">
-          <FontAwesomeIcon icon={faGithub} />heath.jeffrey@gmail.com
+        <p>Email:<a href="heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
+          <FontAwesomeIcon icon={faEmail} />heath.jeffrey@gmail.com
         </a></p>
         <p>LinkedIn: <a href="linkedin.com/in/heath-jeffrey-334a4893">Heath Jeffrey</a></p>
         <p>GitHub: <a href="https://github.com/Beyond-Malachi">Beyond-Malachi</a></p>
