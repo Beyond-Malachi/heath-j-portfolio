@@ -39,7 +39,7 @@
 
 .quick-links a {
   text-decoration: none;
-  color: var(--secondary-style-color);
+  color: var(--main-style-color);
 }
 
 .site-title {
