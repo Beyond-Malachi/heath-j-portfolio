@@ -63,20 +63,15 @@ function DisplayPortfolioHomepage() {
       </header>
 
       <section className="contact-details">
-        
         <a href="linkedin.com/in/heath-jeffrey-334a4893" target="_blank" rel="noopener noreferrer">
           <i className="fab fa-linkedin"></i>
         </a>
-        
-        <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/Beyond-Malachi" target="_blank" rel="noopener noreferrer">
           <i className="fab fa-github"></i>
         </a>
-        <p></p>
-        <p>Email:<a href="heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
-          <i className="fab fa-email">heath.jeffrey@gmail.com</i>
+        <a href="heath.jeffrey@gmail.com" target="_blank" rel="noopener noreferrer">
+          <i className="fab fa-envelope"></i>
         </a></p>
-        <p>LinkedIn: <a href="linkedin.com/in/heath-jeffrey-334a4893">Heath Jeffrey</a></p>
-        <p>GitHub: <a href="https://github.com/Beyond-Malachi">Beyond-Malachi</a></p>
       </section>
 
       <section id="projects" className="projects">
