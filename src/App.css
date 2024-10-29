@@ -1,7 +1,7 @@
 :root {  
   --bg-color: #ffffff;
   --style-color-light: #d9d9d9;
-  --style-color-dark: #355070;
+  --style-color-dark: #2A3A70;
   --shadow-color: #2070C0;
   
   --font-color-main: #000033;
@@ -59,6 +59,10 @@
   justify-content: center;
   margin: 5px;
   gap: 10px;
+}
+
+.projects-list button {
+  margin: 5px;
 }
 
 .project-details { 
