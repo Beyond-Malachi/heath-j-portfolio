@@ -1,7 +1,11 @@
 #root {
-  --main-bg-color: #000000;
-  --main-style-color: #2299aa;
-  --secondary-style-color: #22aa99;
+  --bg-color: #ffffff;
+  --style-color-light: #d9d9d9;
+  --style-color-dark: #546e7a;
+  --shadow-color: #2070C0;
+  --font-color-main: #000033;
+  --font-color-sub: #33a2ff;;
+  --font-color-highlight: #ff33ff;
   
   max-width: 1280px;
   margin: 0 auto;
@@ -19,7 +23,7 @@
   position: fixed;
   bottom: 0;
   width: 100%;
-  background-color: var(--main-bg-color);
+  background-color: var(--bg-color);
   padding: 10px 0;
   text-align: center;
   box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
@@ -39,7 +43,7 @@
 
 .quick-links a {
   text-decoration: none;
-  color: var(--main-style-color);
+  color: var(--font-color-sub);
 }
 
 .site-title {
