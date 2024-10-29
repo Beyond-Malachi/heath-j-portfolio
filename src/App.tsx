@@ -39,18 +39,22 @@ function DisplayPortfolioHomepage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   
   const projects: Project[] = [
-    { id: 1, title: 'Project 1', description: 'Details about project 1' },
-    { id: 2, title: 'Project 2', description: 'Details about project 2' },
-    { id: 3, title: 'Project 3', description: 'Details about project 3' },
+    { id: 1, title: 'Reduce Learning', description: "An e-learning platform which is centred on learner-task interaction and draws on Petty's EDUCARE? mnemonic." },
+    { id: 2, title: 'Jingle Tweaker', description: "A music composition tool that generates slight variations on a riff or jingle by tweaking the melody, rhythm, or chords."},
+    { id: 3, title: 'Strictly Better', description: "A collectible card game manager which focuses on grouping then ranking cards with similar effects."},
+    { id: 4, title: 'Group-Us-Uniquely', description: "A teaching tool for repeatedly organising a class into groups over several rounds with no partner duplication."},
+    { id: 5, title: 'Writing Assessment Supporter', description: "A text-analyser that highlights key features to support assessment of papers for written English language exams." },
   ];
 
   return (
     <div className="portfolio-site">
-      
+
+      {/* -------------------------- QUICK LINKS -------------------------- */}
       <div className="quick-links">
         <nav>
           <ul>
-            <li><a href="#about">About Me</a></li>
+            <li><a href="#portfolio-site">Return to Top</a></li>
+            <li><a href="#about-me">About Me</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#testimonials">Testimonials</a></li>
             <li><a href="#blog">Blogs</a></li>
@@ -58,10 +62,21 @@ function DisplayPortfolioHomepage() {
         </nav>
       </div>
 
+      {/* -------------------------- TITLE & INTRO  -------------------------- */}
       <header className="site-title">
-        <h1>Title will go here</h1>
+        <h1>Heath Jeffrey</h1>
+        <h2>from Language and Linguistics to Software Engineering </h2>
       </header>
 
+      <section className="intro">
+        <p>
+          Hi, welcome to my portfolio.  Thank you for taking the time to find out more about my transition from English language teacher to software engineer.  
+          As a learner, teacher, assessor, supervisor, and teacher trainer, I gained experience in such unique business contexts and had the privilege of interacting and collaborating with amazing students, teachers, peers, and mentors.
+          I trust you'll see how these experiences have led to an enthusiasm for meaningful, engaging application design and development with an emphasis on clean, maintainable code and architecture. 
+        </p>
+      </section>
+
+      {/* -------------------------- CONTACT DETAILS -------------------------- */}
       <section className="contact-details">
         <p>   
           <a href="https://www.linkedin.com/in/heath-jeffrey-334a4893/" target="_blank" rel="noopener noreferrer">
@@ -76,6 +91,13 @@ function DisplayPortfolioHomepage() {
         </p>
       </section>
 
+      {/* -------------------------- ABOUT ME -------------------------- */}
+      <section id="about-me" className="about-me">
+        <h2>About Me</h2>
+        <p>*** Pending a more detailed follow on to the intro. ***</p>
+      </section>
+      
+      {/* -------------------------- PROJECTS -------------------------- */}
       <section id="projects" className="projects">
         <h2>Projects</h2>
         <div className="project-list">
@@ -99,11 +121,13 @@ function DisplayPortfolioHomepage() {
         </div>
       </section>
 
+      {/* -------------------------- TESTIMONIALS -------------------------- */}
       <section id="testimonials" className="testimonials">
         <h2>Testimonials</h2>
         <p>"Positive quote from an ECU project team member" - Team Member Name</p>
       </section>
 
+      {/* -------------------------- BLOG -------------------------- */}
       <section id="blog" className="blog">
         <h2>Blog</h2>
         <article>
