@@ -67,7 +67,7 @@ function DisplayPortfolioHomepage() {
         <div className="project-list">
           {projects.map((project) => (
             <button key={project.id} onClick={() => setSelectedProject(project)}>
-              <img src={`path/to/thumbnail/${project.id}.jpg` alt={project.title} />
+              <img src={`path/to/thumbnail/${project.id}.jpg`} alt={project.title} />
               <p>{project.title}</p>
             </button>
           ))}
