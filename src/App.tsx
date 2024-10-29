@@ -47,7 +47,7 @@ function DisplayPortfolioHomepage() {
   ];
 
   return (
-    <div className="portfolio-site">
+    <div id="portfolio-site" className="portfolio-site">
 
       {/* -------------------------- QUICK LINKS -------------------------- */}
       <div className="quick-links">
