@@ -1,6 +1,6 @@
 :root { 
   --bg-color: rgb(245,250,255);
-  --trim-color: rgb(25,35,50);
+  --trim-color: rgb(30,40,50);
   --shadow-color: rgba(65,105,220,0.5);
   
   --font-main-color: rgb(10,10,50);
@@ -56,8 +56,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin: 5px;
-  gap: 10px;
+  margin: 10px;
+  gap: 20px;
 }
 
 .projects-list button {
