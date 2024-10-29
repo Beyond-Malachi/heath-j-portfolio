@@ -30,9 +30,9 @@ function ReinforcePositiveAttitude() {
 */
 
 function DisplayPortfolioHomepage() {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   
-  const projects = [
+  const projects: Project[] = [
     { id: 1, title: 'Project 1', description: 'Details about project 1' },
     { id: 2, title: 'Project 2', description: 'Details about project 2' },
     { id: 3, title: 'Project 3', description: 'Details about project 3' },
@@ -76,7 +76,7 @@ function DisplayPortfolioHomepage() {
         <div className="project-details">
           {selectedProject ? (
             <div>
-              <h3>{selectProject.title}</h3>
+              <h3>{selectedProject.title}</h3>
               <p>{selectedProject.description}</p>
             </div>
             ) : (
