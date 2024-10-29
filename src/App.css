@@ -1,12 +1,12 @@
 :root {  
   --bg-color: #ffffff;
   --style-color-light: #d9d9d9;
-  --style-color-dark: #546e7a;
+  --style-color-dark: #355B70;
   --shadow-color: #2070C0;
   
   --font-color-main: #000033;
   --font-color-sub: #33a2ff;;
-  --font-color-highlight: #ff33ff;
+  --font-color-highlight: #ffaaff;
   
 }
 
@@ -64,7 +64,7 @@
 }
 
 .contact-details a {
-  margin: 50px 0;
+  margin: 0 50px;
 }
 
 .projects {
