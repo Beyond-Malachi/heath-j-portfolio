@@ -1,21 +1,58 @@
-# React + TypeScript + Vite
+# Heath Jeffrey's Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and TypeScript portfolio site built with Vite.
 
-While this project uses React, Vite supports many popular JS frameworks. [See all the supported frameworks](https://vitejs.dev/guide/#scaffolding-your-first-vite-project).
-
-## Deploy Your Own
-
-Deploy your own Vite project with Vercel.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/vercel/tree/main/examples/vite-react&template=vite-react)
-
-_Live Example: https://vite-react-example.vercel.app_
-
-### Deploying From Your Terminal
-
-You can deploy your new Vite project with a single command from your terminal using [Vercel CLI](https://vercel.com/download):
+## Run locally
 
 ```shell
-$ vercel
+npm install
+npm run dev
 ```
+
+## Project links and media
+
+Project content is configured in `src/App.tsx`. Each project's `links` array
+supports these types:
+
+- `github-repository` for source code hosted on GitHub
+- `live-demo` for a deployed web app hosted on Vercel
+- `design-report` and `test-report` for PDF reports
+
+The link text is generated from the type. Provide each destination as a URL; for
+PDFs stored in this site, use a path such as
+`/media/projects/jingle-tweaker/design-report.pdf`.
+
+Put screenshots, architecture diagrams, and small PDFs in
+`public/media/projects/<project-id>/`. Vite and Vercel serve files from
+`public` at the site root, so a file at
+`public/media/projects/jingle-tweaker/architecture.png` is referenced as
+`/media/projects/jingle-tweaker/architecture.png`.
+
+The `media` array supports up to three items per project:
+
+```ts
+media: [
+  {
+    type: 'image',
+    src: '/media/projects/jingle-tweaker/screenshot.png',
+    title: 'Jingle Tweaker screenshot',
+    alt: 'Screenshot of the Jingle Tweaker interface',
+  },
+  {
+    type: 'pdf',
+    src: '/media/projects/jingle-tweaker/design-report.pdf',
+    title: 'Design report',
+  },
+  {
+    type: 'youtube',
+    videoId: 'YOUTUBE_VIDEO_ID',
+    title: 'Project demo',
+  },
+]
+```
+
+Use the YouTube video ID (the value after `v=` in a standard YouTube URL) for
+unlisted demo videos. For GitHub repositories, Vercel live demos, and PDF
+reports, add entries to that project's `links` array. The Jingle Tweaker mock
+screenshot is already configured at
+`/media/projects/jingle-tweaker/JingleTweakerMock.png`.
