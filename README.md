@@ -23,6 +23,17 @@ npm install
 npm run dev
 ```
 
+## Tests
+
+Run the boundary-value test suites with:
+
+```shell
+npm test
+```
+
+The suites under `test/number-puzzle/` cover calculator numeric limits, puzzle
+difficulty and generation boundaries, and progress history and persistence.
+
 ## Project links and media
 
 Project content is configured in `src/App.tsx`. Each project's `links` array
