@@ -13,11 +13,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg-color: #111827;
-  --trim-color: #1f2937;
+  --trim-color: #9ab4d8;
   --shadow-color: rgba(0, 0, 0, 0.35);
-  --font-main-color: #e5e7eb;
+  --font-main-color: #ebedf1;
   --font-secondary-color: #dbe5f2;
-  --font-highlight-color: #7cb8ff;
+  --font-highlight-color: #96c5fd;
   --font-light-on-dark-color: #f8fafc;
   --surface-color: #1e293b;
   --border-color: rgba(203, 213, 225, 0.75);
