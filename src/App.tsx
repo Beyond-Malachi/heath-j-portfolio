@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import NumberPuzzleApp from './number-puzzle/NumberPuzzleApp';
 import './App.css';
 
 type ProjectLink = {
@@ -166,6 +167,9 @@ const projects: Project[] = [
 ];
 
 type PageId = 'home' | 'blog' | 'number-puzzle' | 'app-2' | 'app-3';
+type Theme = 'light' | 'dark';
+
+const themeStorageKey = 'portfolio-theme';
 
 const pages: { id: PageId; label: string }[] = [
   { id: 'home', label: 'Home' },
@@ -174,6 +178,18 @@ const pages: { id: PageId; label: string }[] = [
   { id: 'app-2', label: 'App 2' },
   { id: 'app-3', label: 'App 3' },
 ];
+
+function getSavedTheme(): Theme {
+  try {
+    const savedTheme =
+      localStorage.getItem(themeStorageKey) ??
+      localStorage.getItem('psych-pattern-puzzle-theme');
+    return savedTheme === 'dark' ? 'dark' : 'light';
+  } catch (error) {
+    console.error('Unable to load the saved site theme.', error);
+    return 'light';
+  }
+}
 
 function getPageFromHash(): PageId {
   const pageId = window.location.hash.slice(1);
@@ -184,12 +200,22 @@ function getPageFromHash(): PageId {
 
 function DisplayPortfolioHomepage() {
   const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
+  const [theme, setTheme] = useState<Theme>(getSavedTheme);
   const [selectedProjectId, setSelectedProjectId] = useState(
     () => projects[Math.floor(Math.random() * projects.length)].id,
   );
   const selectedProject = projects.find(
     (project) => project.id === selectedProjectId,
   )!;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      console.error('Unable to save the selected site theme.', error);
+    }
+  }, [theme]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -207,11 +233,10 @@ function DisplayPortfolioHomepage() {
   }, []);
 
   return (
-    <div id="top" className="portfolio-site">
+    <div id="top" className="portfolio-site" data-theme={theme}>
       <div className="quick-links">
         <nav aria-label="Main navigation">
           <ul>
-            <li><a href="#top">Return to Top</a></li>
             {pages.map((page) => (
               <li key={page.id}>
                 <a
@@ -222,6 +247,29 @@ function DisplayPortfolioHomepage() {
                 </a>
               </li>
             ))}
+            <li className="return-to-top">
+              <a href="#top">Return to Top</a>
+            </li>
+            <li className="theme-controls">
+              <div role="group" aria-label="Site theme">
+                <button
+                  type="button"
+                  className="theme-button"
+                  aria-pressed={theme === 'light'}
+                  onClick={() => setTheme('light')}
+                >
+                  Light
+                </button>
+                <button
+                  type="button"
+                  className="theme-button"
+                  aria-pressed={theme === 'dark'}
+                  onClick={() => setTheme('dark')}
+                >
+                  Dark
+                </button>
+              </div>
+            </li>
           </ul>
         </nav>
       </div>
@@ -365,16 +413,7 @@ function DisplayPortfolioHomepage() {
             <p>No target deadline has been set.</p>
           </section>
         ) : activePage === 'number-puzzle' ? (
-          <section className="standalone-page content-section">
-            <p className="eyebrow">Number Puzzle</p>
-            <h1>Number Puzzle</h1>
-            <p className="development-status">Under development</p>
-            <p>
-              This page is planned as the home for the
-              {' '}PyschometricPatternPuzzle web app, which will be ported here
-              in a future stage.
-            </p>
-          </section>
+          <NumberPuzzleApp theme={theme} />
         ) : (
           <section className="standalone-page content-section">
             <p className="eyebrow">{activePage === 'app-2' ? 'App 2' : 'App 3'}</p>

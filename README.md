@@ -6,8 +6,15 @@ A React and TypeScript portfolio site built with Vite.
 
 The top navigation links to five hash-addressable pages: `#home`, `#blog`,
 `#number-puzzle`, `#app-2`, and `#app-3`. The same navigation and Return to Top
-link are available on every page. Blog and Number Puzzle are marked under
-development; App 2 and App 3 are pending.
+link are available on every page. Blog is under development; App 2 and App 3
+are pending.
+
+The Number Puzzle page embeds the Psychometric Pattern Pilot app. It includes
+five difficulty levels, hints and answer explanations, an on-screen calculator,
+locally saved progress, and a site-wide light/dark theme preference. Theme
+controls are in the shared top navigation. Its puzzle logic and UI are
+maintained under `src/number-puzzle/`, based on
+[psych-pattern-puzzle](https://github.com/Beyond-Malachi/psych-pattern-puzzle).
 
 ## Run locally
 
