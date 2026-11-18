@@ -20,7 +20,7 @@
   --font-highlight-color: #7cb8ff;
   --font-light-on-dark-color: #f8fafc;
   --surface-color: #1e293b;
-  --border-color: rgba(203, 213, 225, 0.18);
+  --border-color: rgba(203, 213, 225, 0.75);
 }
 
 #root {
@@ -79,7 +79,7 @@
 .quick-links .theme-controls {
   position: absolute;
   top: 50%;
-  right: 0;
+  right: 16px;
   transform: translateY(-50%);
 }
 
