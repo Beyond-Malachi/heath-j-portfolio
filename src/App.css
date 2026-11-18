@@ -1,11 +1,11 @@
 :root {
-  --bg-color: rgb(245, 250, 255);
-  --trim-color: rgb(74, 88, 122);
-  --shadow-color: rgba(65, 105, 220, 0.18);
-  --font-main-color: rgb(10, 10, 50);
-  --font-secondary-color: rgb(20, 20, 85);
-  --font-tertiary-color: rgb(88, 102, 136);
-  --font-highlight-color: rgb(30, 144, 250);
+  --bg-color: rgb(231, 239, 252); 
+  --trim-color: rgb(67, 92, 131); 
+  --shadow-color: rgba(43, 89, 228, 0.33); 
+  --font-main-color: rgb(7, 11, 24); 
+  --font-secondary-color: rgb(15, 25, 58); 
+  --font-tertiary-color: rgb(33, 48, 100); 
+  --font-highlight-color: rgb(39, 133, 221);
   --font-light-on-dark-color: rgb(230, 240, 255);
   --surface-color: #fff;
   --border-color: rgba(20, 20, 85, 0.12);
@@ -13,13 +13,13 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-color: #0e1014;
-  --trim-color: #60748e;
-  --shadow-color: rgba(0, 0, 0, 0.35);
-  --font-main-color: #ebedf1;
-  --font-secondary-color: #dbe5f2;
-  --font-tertiary-color: #8fb7eb;
-  --font-highlight-color: #88e3ff;
+  --bg-color: rgb(11, 12, 15); 
+  --trim-color: rgb(67, 92, 131); 
+  --shadow-color: rgba(2, 18, 32, 0.35);
+  --font-main-color: rgb(231, 239, 252); 
+  --font-secondary-color: rgb(197, 210, 231); 
+  --font-tertiary-color: rgb(160, 186, 228); 
+  --font-highlight-color: #53ece5;
   --font-light-on-dark-color: #f8fafc;
   --surface-color: #1e293b;
   --border-color: rgba(203, 213, 225, 0.75);
