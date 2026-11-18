@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 
 type ProjectLink = {
@@ -165,7 +165,25 @@ const projects: Project[] = [
   },
 ];
 
+type PageId = 'home' | 'blog' | 'number-puzzle' | 'app-2' | 'app-3';
+
+const pages: { id: PageId; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'blog', label: 'Blog' },
+  { id: 'number-puzzle', label: 'Number Puzzle' },
+  { id: 'app-2', label: 'App 2' },
+  { id: 'app-3', label: 'App 3' },
+];
+
+function getPageFromHash(): PageId {
+  const pageId = window.location.hash.slice(1);
+  return pages.some((page) => page.id === pageId)
+    ? (pageId as PageId)
+    : 'home';
+}
+
 function DisplayPortfolioHomepage() {
+  const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
   const [selectedProjectId, setSelectedProjectId] = useState(
     () => projects[Math.floor(Math.random() * projects.length)].id,
   );
@@ -173,145 +191,202 @@ function DisplayPortfolioHomepage() {
     (project) => project.id === selectedProjectId,
   )!;
 
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === '#top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      setActivePage(getPageFromHash());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   return (
-    <div id="portfolio-site" className="portfolio-site">
+    <div id="top" className="portfolio-site">
       <div className="quick-links">
         <nav aria-label="Main navigation">
           <ul>
-            <li><a href="#portfolio-site">Return to Top</a></li>
-            <li><a href="#about-me">About Me</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#testimonials">Testimonials</a></li>
-            <li><a href="#blog">Blogs</a></li>
+            <li><a href="#top">Return to Top</a></li>
+            {pages.map((page) => (
+              <li key={page.id}>
+                <a
+                  href={`#${page.id}`}
+                  aria-current={activePage === page.id ? 'page' : undefined}
+                >
+                  {page.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
 
-      <header className="site-title">
-        <h1>Heath Jeffrey</h1>
-        <h2>from Language and Linguistics to Software Engineering</h2>
-      </header>
-
-      <section className="intro">
-        <p>
-          Hi, welcome to my portfolio. Thank you for taking the time to find out
-          more about my transition from English language teacher to software
-          engineer. As a learner, teacher, assessor, supervisor, and teacher
-          trainer, I gained experience in such unique business contexts and had
-          the privilege of interacting and collaborating with amazing students,
-          teachers, peers, and mentors. I trust you&apos;ll see how these
-          experiences have led to an enthusiasm for meaningful, engaging
-          application design and development with an emphasis on clean,
-          maintainable code and architecture.
-        </p>
-      </section>
-
-      <section className="contact-details" aria-label="Contact links">
-        <p>
-          <a
-            href="https://www.linkedin.com/in/heath-jeffrey-334a4893/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <i className="fab fa-linkedin" aria-hidden="true"></i>
-          </a>
-          <a
-            href="https://github.com/Beyond-Malachi"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-          >
-            <i className="fab fa-github" aria-hidden="true"></i>
-          </a>
-          <a href="mailto:heath.jeffrey@gmail.com">
-            <i className="fas fa-envelope" aria-hidden="true"></i>{' '}
-            heath.jeffrey@gmail.com
-          </a>
-        </p>
-      </section>
-
-      <section id="about-me" className="about-me content-section">
-        <h2>About Me</h2>
-        <p>*** Pending a more detailed follow on to the intro. ***</p>
-      </section>
-
-      <section id="projects" className="projects content-section">
-        <div className="section-heading">
-          <p className="eyebrow">Selected work</p>
-          <h2>Projects</h2>
-          <p>Choose a project to explore what I&apos;ve been working on.</p>
-        </div>
-
-        <div className="projects-layout">
-          <nav className="project-menu" aria-label="Choose a project">
-            {projects.map((project) => (
-              <button
-                className={`project-option${project.id === selectedProjectId ? ' is-selected' : ''}`}
-                key={project.id}
-                type="button"
-                aria-pressed={project.id === selectedProjectId}
-                onClick={() => setSelectedProjectId(project.id)}
-              >
-                <span className="project-option-title">{project.title}</span>
-                <span className="project-option-description">
-                  {project.description}
-                </span>
-              </button>
-            ))}
-          </nav>
-
-          <article className="project-details" aria-live="polite">
-            <header className="project-detail-heading">
-              <p className="eyebrow">Project overview</p>
-              <h3>{selectedProject.title}</h3>
+      <main className="page-content">
+        {activePage === 'home' ? (
+          <>
+            <header className="site-title">
+              <h1>Heath Jeffrey</h1>
+              <h2>from Language and Linguistics to Software Engineering</h2>
             </header>
 
-            <section className="project-detail-section">
-              <h4>About this project</h4>
-              <p>{selectedProject.details}</p>
+            <section className="intro">
+              <p>
+                Hi, welcome to my portfolio. Thank you for taking the time to
+                find out more about my transition from English language teacher
+                to software engineer. As a learner, teacher, assessor,
+                supervisor, and teacher trainer, I gained experience in such
+                unique business contexts and had the privilege of interacting
+                and collaborating with amazing students, teachers, peers, and
+                mentors. I trust you&apos;ll see how these experiences have led
+                to an enthusiasm for meaningful, engaging application design
+                and development with an emphasis on clean, maintainable code
+                and architecture.
+              </p>
             </section>
 
-            <section className="project-detail-section">
-              <h4>Project links</h4>
-              {selectedProject.links.length > 0 ? (
-                <ul className="project-links">
-                  {selectedProject.links.map((link) => (
-                    <li key={link.url}>
-                      <a href={link.url} target="_blank" rel="noopener noreferrer">
-                        {projectLinkLabels[link.type]}
-                      </a>
-                    </li>
+            <section className="contact-details" aria-label="Contact links">
+              <p>
+                <a
+                  href="https://www.linkedin.com/in/heath-jeffrey-334a4893/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                >
+                  <i className="fab fa-linkedin" aria-hidden="true"></i>
+                </a>
+                <a
+                  href="https://github.com/Beyond-Malachi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                >
+                  <i className="fab fa-github" aria-hidden="true"></i>
+                </a>
+                <a href="mailto:heath.jeffrey@gmail.com">
+                  <i className="fas fa-envelope" aria-hidden="true"></i>{' '}
+                  heath.jeffrey@gmail.com
+                </a>
+              </p>
+            </section>
+
+            <section id="about-me" className="about-me content-section">
+              <h2>About Me</h2>
+              <p>*** Pending a more detailed follow on to the intro. ***</p>
+            </section>
+
+            <section id="projects" className="projects content-section">
+              <div className="section-heading">
+                <p className="eyebrow">Selected work</p>
+                <h2>Projects</h2>
+                <p>Choose a project to explore what I&apos;ve been working on.</p>
+              </div>
+
+              <div className="projects-layout">
+                <nav className="project-menu" aria-label="Choose a project">
+                  {projects.map((project) => (
+                    <button
+                      className={`project-option${project.id === selectedProjectId ? ' is-selected' : ''}`}
+                      key={project.id}
+                      type="button"
+                      aria-pressed={project.id === selectedProjectId}
+                      onClick={() => setSelectedProjectId(project.id)}
+                    >
+                      <span className="project-option-title">
+                        {project.title}
+                      </span>
+                      <span className="project-option-description">
+                        {project.description}
+                      </span>
+                    </button>
                   ))}
-                </ul>
-              ) : (
-                <p className="section-placeholder">
-                  Add links here for a GitHub repository, Vercel live demo, or
-                  design and test report PDFs.
-                </p>
-              )}
+                </nav>
+
+                <article className="project-details" aria-live="polite">
+                  <header className="project-detail-heading">
+                    <p className="eyebrow">Project overview</p>
+                    <h3>{selectedProject.title}</h3>
+                  </header>
+
+                  <section className="project-detail-section">
+                    <h4>About this project</h4>
+                    <p>{selectedProject.details}</p>
+                  </section>
+
+                  <section className="project-detail-section">
+                    <h4>Project links</h4>
+                    {selectedProject.links.length > 0 ? (
+                      <ul className="project-links">
+                        {selectedProject.links.map((link) => (
+                          <li key={link.url}>
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {projectLinkLabels[link.type]}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="section-placeholder">
+                        Add links here for a GitHub repository, Vercel live
+                        demo, or design and test report PDFs.
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="project-detail-section">
+                    <h4>Project media</h4>
+                    <ProjectMediaViewer media={selectedProject.media} />
+                  </section>
+                </article>
+              </div>
             </section>
 
-            <section className="project-detail-section">
-              <h4>Project media</h4>
-              <ProjectMediaViewer media={selectedProject.media} />
+            <section id="testimonials" className="testimonials content-section">
+              <h2>Testimonials</h2>
+              <p>
+                &quot;Positive quote from an ECU project team member&quot; -
+                Team Member Name
+              </p>
             </section>
-          </article>
-        </div>
-      </section>
-
-      <section id="testimonials" className="testimonials content-section">
-        <h2>Testimonials</h2>
-        <p>&quot;Positive quote from an ECU project team member&quot; - Team Member Name</p>
-      </section>
-
-      <section id="blog" className="blog content-section">
-        <h2>Blog</h2>
-        <article>
-          <h3>A journey from expat teacher in China to software engineer back home</h3>
-          <p>Simple story about my transition and goals.</p>
-        </article>
-      </section>
+          </>
+        ) : activePage === 'blog' ? (
+          <section className="standalone-page content-section">
+            <p className="eyebrow">Blog</p>
+            <h1>Blogs</h1>
+            <p className="development-status">Under development</p>
+            <p>No target deadline has been set.</p>
+          </section>
+        ) : activePage === 'number-puzzle' ? (
+          <section className="standalone-page content-section">
+            <p className="eyebrow">Number Puzzle</p>
+            <h1>Number Puzzle</h1>
+            <p className="development-status">Under development</p>
+            <p>
+              This page is planned as the home for the
+              {' '}PyschometricPatternPuzzle web app, which will be ported here
+              in a future stage.
+            </p>
+          </section>
+        ) : (
+          <section className="standalone-page content-section">
+            <p className="eyebrow">{activePage === 'app-2' ? 'App 2' : 'App 3'}</p>
+            <h1>{activePage === 'app-2' ? 'App 2' : 'App 3'}</h1>
+            <p className="development-status">Pending</p>
+            <p>
+              This page is reserved for a future app of a similar level of
+              complexity to the Number Puzzle.
+            </p>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
