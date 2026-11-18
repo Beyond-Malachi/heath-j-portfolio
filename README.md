@@ -2,6 +2,13 @@
 
 A React and TypeScript portfolio site built with Vite.
 
+## Pages
+
+The top navigation links to five hash-addressable pages: `#home`, `#blog`,
+`#number-puzzle`, `#app-2`, and `#app-3`. The same navigation and Return to Top
+link are available on every page. Blog and Number Puzzle are marked under
+development; App 2 and App 3 are pending.
+
 ## Run locally
 
 ```shell
@@ -55,4 +62,4 @@ Use the YouTube video ID (the value after `v=` in a standard YouTube URL) for
 unlisted demo videos. For GitHub repositories, Vercel live demos, and PDF
 reports, add entries to that project's `links` array. The Jingle Tweaker mock
 screenshot is already configured at
-`/media/projects/jingle-tweaker/JingleTweakerMock.png`.
+`/media/projects/jingle-tweaker/JingleTweakerMock.jpg`.
