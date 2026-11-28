@@ -128,6 +128,48 @@ describe('OpenAI roleplay API boundary', () => {
     }
   })
 
+  it('omits response verbosity and logs the rejected API parameter', async () => {
+    const originalFetch = globalThis.fetch
+    const originalConsoleError = console.error
+    let requestBody: Record<string, unknown> | undefined
+    const logged: unknown[][] = []
+    globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init)
+      requestBody = (await request.json()) as Record<string, unknown>
+      return new Response(
+        JSON.stringify({
+          error: {
+            message: 'private provider response',
+            type: 'invalid_request_error',
+            param: 'text.verbosity',
+            code: 'unsupported_value',
+          },
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      )
+    }
+    console.error = (...args: Parameters<typeof console.error>) => {
+      logged.push(args)
+    }
+
+    try {
+      const handler = createRoleplayHandler({
+        getApiKey: () => 'test-key-not-a-real-credential',
+      })
+      const response = await handler(request(roleplayInput('Hello?')))
+      const text = requestBody?.text as Record<string, unknown> | undefined
+
+      assert.equal(response.status, 502)
+      assert.ok(requestBody)
+      assert.equal('verbosity' in (text ?? {}), false)
+      assert.match(JSON.stringify(logged), /"param":"text\.verbosity"/)
+      assert.doesNotMatch(JSON.stringify(logged), /private provider response/)
+    } finally {
+      globalThis.fetch = originalFetch
+      console.error = originalConsoleError
+    }
+  })
+
   it('passes only matching, unrevealed facts to the model and filters returned ids', async () => {
     let eligibleFactIds: string[] = []
     const handler = createRoleplayHandler({

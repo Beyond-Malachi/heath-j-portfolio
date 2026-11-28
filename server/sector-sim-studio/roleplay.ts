@@ -333,6 +333,7 @@ function providerErrorDetails(error: unknown) {
       name: error.name,
       status: error.status,
       code: error.code,
+      param: error.param,
       type: error.type,
       stack,
     };
@@ -383,7 +384,6 @@ async function generateWithOpenAI(
         strict: true,
         schema: RESPONSE_SCHEMA,
       },
-      verbosity: 'low',
     },
     max_output_tokens: 300,
     store: false,
