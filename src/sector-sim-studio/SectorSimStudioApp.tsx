@@ -5,14 +5,17 @@ import {
   buildPartnerReply,
   createDemoAttempt,
   createFactsFromText,
+  defaultPartnerReplies,
   defaultTemplateFields,
   identifyTechnique,
   initialCollections,
+  initialDomains,
   initialLearners,
   initialScenarios,
 } from './domain';
 import type {
   DialogueTurn,
+  DomainId,
   Learner,
   Scenario,
   ScenarioAttempt,
@@ -59,16 +62,28 @@ function formatTime() {
 
 function SectorSimStudioApp() {
   const [role, setRole] = useState<UserRole>('learner');
+  const [selectedDomainId, setSelectedDomainId] = useState<DomainId>(
+    initialDomains[0].id,
+  );
   const [view, setView] = useState<ViewId>('practice');
   const [templateFields, setTemplateFields] = useState(defaultTemplateFields);
   const [scenarios, setScenarios] = useState(initialScenarios);
   const [collections, setCollections] = useState(initialCollections);
   const [learners, setLearners] = useState(initialLearners);
-  const [currentLearnerId, setCurrentLearnerId] = useState(initialLearners[0].id);
-  const [selectedScenarioId, setSelectedScenarioId] = useState(initialScenarios[0].id);
-  const [attempts, setAttempts] = useState<ScenarioAttempt[]>([
-    createDemoAttempt(initialScenarios[0]),
-  ]);
+  const [selectedScenarioId, setSelectedScenarioId] = useState(
+    initialDomains[0].scenarioId,
+  );
+  const [attempts, setAttempts] = useState<ScenarioAttempt[]>(() =>
+    initialScenarios.map((scenario) => {
+      const sampleLearner = initialLearners.find(
+        (learner) => learner.domainId === scenario.domainId,
+      );
+      if (!sampleLearner) {
+        throw new Error(`Missing sample learner for ${scenario.domainId}.`);
+      }
+      return createDemoAttempt(scenario, sampleLearner);
+    }),
+  );
   const [dialogue, setDialogue] = useState<DialogueTurn[]>([]);
   const [revealedFactIds, setRevealedFactIds] = useState<string[]>([]);
   const [practiceStatus, setPracticeStatus] = useState<PracticeStatus>('ready');
@@ -80,9 +95,15 @@ function SectorSimStudioApp() {
   const [workspaceNotice, setWorkspaceNotice] = useState('');
   const [reviewAttemptId, setReviewAttemptId] = useState<string | null>(null);
 
-  const currentLearner =
-    learners.find((learner) => learner.id === currentLearnerId) ?? learners[0];
+  const activeDomain =
+    initialDomains.find((domain) => domain.id === selectedDomainId) ??
+    initialDomains[0];
+  const activePersona = activeDomain.personas[role];
+  const currentLearner = learners.find(
+    (learner) => learner.domainId === selectedDomainId,
+  );
   const visibleScenarios = scenarios.filter((scenario) => {
+    if (scenario.domainId !== selectedDomainId) return false;
     if (!scenario.isActive) return role !== 'learner';
     if (role !== 'learner') return true;
     return currentLearner?.collectionIds.includes(scenario.collectionId) ?? false;
@@ -90,12 +111,16 @@ function SectorSimStudioApp() {
   const selectedScenario =
     visibleScenarios.find((scenario) => scenario.id === selectedScenarioId) ??
     visibleScenarios[0];
+  const domainAttempts = attempts.filter(
+    (attempt) => attempt.domainId === selectedDomainId,
+  );
   const selectedReview =
-    attempts.find((attempt) => attempt.id === reviewAttemptId) ?? attempts[0];
+    domainAttempts.find((attempt) => attempt.id === reviewAttemptId) ??
+    domainAttempts[0];
   const visibleAttempts =
     role === 'learner'
-      ? attempts.filter((attempt) => attempt.learnerId === currentLearner?.id)
-      : attempts;
+      ? domainAttempts.filter((attempt) => attempt.learnerId === currentLearner?.id)
+      : domainAttempts;
 
   const navigation = useMemo(() => {
     const items: { id: ViewId; label: string }[] = [
@@ -123,6 +148,19 @@ function SectorSimStudioApp() {
     setDialogue([]);
     setRevealedFactIds([]);
     setDraftMessage('');
+  };
+
+  const changeDomain = (nextDomainId: DomainId) => {
+    const nextDomain = initialDomains.find((domain) => domain.id === nextDomainId);
+    if (!nextDomain) return;
+    setSelectedDomainId(nextDomain.id);
+    setSelectedScenarioId(nextDomain.scenarioId);
+    setView('practice');
+    setPracticeStatus('ready');
+    setDialogue([]);
+    setRevealedFactIds([]);
+    setDraftMessage('');
+    setReviewAttemptId(null);
   };
 
   const beginPractice = () => {
@@ -191,6 +229,7 @@ function SectorSimStudioApp() {
     const attempt: ScenarioAttempt = {
       id: makeId('attempt'),
       scenarioId: selectedScenario.id,
+      domainId: selectedScenario.domainId,
       scenarioTitle: selectedScenario.title,
       learnerId: currentLearner.id,
       learnerName: currentLearner.name,
@@ -226,7 +265,15 @@ function SectorSimStudioApp() {
 
   const deleteScenario = (scenario: Scenario) => {
     if (!window.confirm(`Remove “${scenario.title}” from this session?`)) return;
-    setScenarios((current) => current.filter((item) => item.id !== scenario.id));
+    const remaining = scenarios.filter((item) => item.id !== scenario.id);
+    setScenarios(remaining);
+    if (selectedScenarioId === scenario.id) {
+      setSelectedScenarioId(
+        remaining.find((item) => item.domainId === selectedDomainId)?.id ?? '',
+      );
+      setPracticeStatus('ready');
+      setDialogue([]);
+    }
     setAttempts((current) =>
       current.filter((attempt) => attempt.scenarioId !== scenario.id),
     );
@@ -238,7 +285,12 @@ function SectorSimStudioApp() {
     if (!name) return;
     setCollections((current) => [
       ...current,
-      { id: makeId('collection'), name, description: 'A session-only practice collection.' },
+      {
+        id: makeId('collection'),
+        domainId: selectedDomainId,
+        name,
+        description: 'A session-only practice collection.',
+      },
     ]);
     setCollectionName('');
     setWorkspaceNotice(`Collection “${name}” added for this session.`);
@@ -250,7 +302,9 @@ function SectorSimStudioApp() {
     if (!name) return;
     const learner: Learner = {
       id: makeId('learner'),
+      domainId: selectedDomainId,
       name,
+      profile: activeDomain.course,
       collectionIds: [],
     };
     setLearners((current) => [...current, learner]);
@@ -309,8 +363,11 @@ function SectorSimStudioApp() {
     setAttempts((current) =>
       current.filter((attempt) => attempt.learnerId !== learner.id),
     );
-    if (currentLearnerId === learner.id) {
-      setCurrentLearnerId(remaining[0]?.id ?? '');
+    if (
+      currentLearner?.id === learner.id &&
+      !remaining.some((item) => item.domainId === selectedDomainId)
+    ) {
+      changeDomain(remaining[0]?.domainId ?? initialDomains[0].id);
     }
     setWorkspaceNotice(`${learner.name} removed from this session.`);
   };
@@ -409,22 +466,20 @@ function SectorSimStudioApp() {
               {item.label}
             </button>
           ))}
-          {role === 'learner' && learners.length > 0 && (
-            <label className="ss-learner-select">
-              <span>Learning as</span>
-              <select
-                aria-label="Choose demo learner"
-                value={currentLearnerId}
-                onChange={(event) => setCurrentLearnerId(event.target.value)}
-              >
-                {learners.map((learner) => (
-                  <option key={learner.id} value={learner.id}>
-                    {learner.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <label className="ss-domain-select">
+            <span>Sample setting</span>
+            <select
+              aria-label="Choose sample domain"
+              value={selectedDomainId}
+              onChange={(event) => changeDomain(event.target.value as DomainId)}
+            >
+              {initialDomains.map((domain) => (
+                <option key={domain.id} value={domain.id}>
+                  {domain.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </nav>
 
@@ -442,7 +497,7 @@ function SectorSimStudioApp() {
             </h1>
             <p className="ss-page-subtitle">
               {view === 'practice' &&
-                'Build confidence through purposeful questions, realistic responses, and reflection.'}
+                'Ask openly. Follow up. Check what you understood.'}
               {view === 'scenarios' &&
                 'Create and maintain the practice scenarios available to your learners.'}
               {view === 'reviews' &&
@@ -460,6 +515,19 @@ function SectorSimStudioApp() {
             {roleLabels[role]} workspace
           </div>
         </div>
+
+        <section className="ss-domain-context" aria-label="Sample course and role">
+          <div className="ss-domain-course">
+            <span className="ss-context-caption">SAMPLE COURSE</span>
+            <strong>{activeDomain.label}</strong>
+            <span>{activeDomain.course}</span>
+          </div>
+          <div className="ss-domain-persona">
+            <span className="ss-context-caption">{roleLabels[role].toUpperCase()} SAMPLE USER</span>
+            <strong>{activePersona.name}</strong>
+            <span>{activePersona.title}</span>
+          </div>
+        </section>
 
         {view === 'practice' && (
           <PracticeView
@@ -482,7 +550,7 @@ function SectorSimStudioApp() {
 
         {view === 'scenarios' && (
           <ScenarioLibrary
-            scenarios={scenarios}
+            scenarios={visibleScenarios}
             collections={collections}
             onAdd={() => setEditingScenario(null)}
             onEdit={setEditingScenario}
@@ -493,7 +561,7 @@ function SectorSimStudioApp() {
 
         {view === 'reviews' && (
           <ReviewView
-            attempts={attempts}
+            attempts={domainAttempts}
             selectedAttempt={selectedReview}
             onSelect={(attempt) => setReviewAttemptId(attempt.id)}
           />
@@ -504,7 +572,7 @@ function SectorSimStudioApp() {
             learners={learners}
             collections={collections}
             scenarios={scenarios}
-            currentLearnerId={currentLearnerId}
+            currentLearnerId={currentLearner?.id ?? ''}
             notice={workspaceNotice}
             collectionName={collectionName}
             newLearnerName={newLearnerName}
@@ -556,7 +624,10 @@ function SectorSimStudioApp() {
           key={editingScenario?.id ?? 'new-scenario'}
           scenario={editingScenario}
           templateFields={templateFields}
-          collections={collections}
+          collections={collections.filter(
+            (collection) => collection.domainId === selectedDomainId,
+          )}
+          domainId={selectedDomainId}
           onClose={() => setEditingScenario(undefined)}
           onSave={saveScenario}
         />
@@ -648,15 +719,6 @@ function PracticeView({
             })}
           </div>
         )}
-        <div className="ss-coach-card">
-          <span className="ss-coach-icon" aria-hidden="true">✳</span>
-          <p className="ss-eyebrow">A GENTLE REMINDER</p>
-          <strong>Stay curious before you solve.</strong>
-          <p>Ask, listen, and check what you have understood.</p>
-          <div className="ss-technique-tags">
-            <span>Ask openly</span><span>Probe gently</span><span>Check scope</span>
-          </div>
-        </div>
       </aside>
 
       <section className="ss-conversation-panel" aria-label="Scenario practice">
@@ -674,7 +736,7 @@ function PracticeView({
                   <span className="ss-live-dot" />
                   {collectionName ?? 'Unassigned collection'}
                   <span>·</span>
-                  {selectedScenario.fields['context-setting'] || 'Guided conversation'}
+                  Guided roleplay
                 </div>
                 <h2>{selectedScenario.title}</h2>
                 <p>{selectedScenario.description}</p>
@@ -810,11 +872,6 @@ function PracticeView({
                     <ul>
                       {result.feedback.map((item) => <li key={item}>{item}</li>)}
                     </ul>
-                    {selectedScenario.fields['evaluation-notes'] && (
-                      <p className="ss-evaluation-note">
-                        Practice focus: {selectedScenario.fields['evaluation-notes']}
-                      </p>
-                    )}
                     <button className="ss-secondary-button" type="button" onClick={onRetry}>
                       Practise this scenario again <span aria-hidden="true">→</span>
                     </button>
@@ -1127,7 +1184,7 @@ function WorkspaceView({
           <button type="submit" className="ss-secondary-button">Add learner <span>＋</span></button>
         </form>
         <div className="ss-learner-list">
-          {learners.map((learner, index) => (
+          {learners.map((learner) => (
             <article className="ss-learner-card" key={learner.id}>
               <div className="ss-learner-card-heading">
                 <span className="ss-review-avatar">{learner.name.slice(0, 1)}</span>
@@ -1142,7 +1199,10 @@ function WorkspaceView({
                     maxLength={80}
                     onChange={(event) => onEditLearner(learner.id, event.target.value)}
                   />
-                  <small>{learner.id === currentLearnerId ? 'Current demo learner' : `Learner ${String(index + 1).padStart(2, '0')}`}</small>
+                  <small>
+                    {learner.id === currentLearnerId ? 'Current demo learner · ' : ''}
+                    {learner.profile}
+                  </small>
                 </div>
                 <span className="ss-learner-status"><span /> Active</span>
                 <button
@@ -1203,11 +1263,8 @@ function TemplateView({
       <div className="ss-panel-heading">
         <div>
           <p className="ss-eyebrow">ADMINISTRATOR CONTROLS</p>
-          <h2>One template, shaped for your context.</h2>
-          <p>
-            Tutors use these fields when authoring a scenario. Required fields must be completed;
-            at least one field must stay required.
-          </p>
+          <h2>One template, kept focused.</h2>
+          <p>Four core fields to start. Add optional fields only when a course needs them.</p>
         </div>
         <button className="ss-primary-button" type="button" onClick={onAdd}>
           <span aria-hidden="true">＋</span> Add field
@@ -1338,12 +1395,14 @@ function ScenarioEditor({
   scenario,
   templateFields,
   collections,
+  domainId,
   onClose,
   onSave,
 }: {
   scenario: Scenario | null;
   templateFields: TemplateField[];
   collections: ScenarioCollection[];
+  domainId: DomainId;
   onClose: () => void;
   onSave: (scenario: Scenario) => void;
 }) {
@@ -1385,14 +1444,24 @@ function ScenarioEditor({
         )?.id ?? ''
       ] ??
       '';
+    const domainPreset = initialScenarios.find(
+      (item) => item.domainId === domainId,
+    );
+    if (!domainPreset) {
+      throw new Error(`Missing sample scenario for ${domainId}.`);
+    }
     onSave({
       id: scenario?.id ?? makeId('scenario'),
+      domainId,
       title: title.trim(),
       description: description.trim(),
       fields: values,
       collectionId,
       isActive,
       facts: createFactsFromText(withheldText),
+      sampleQuestions: scenario?.sampleQuestions ?? domainPreset.sampleQuestions,
+      partnerReplies:
+        scenario?.partnerReplies ?? defaultPartnerReplies[domainId],
     });
   };
 

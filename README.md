@@ -20,10 +20,16 @@ Sector Sim Studio is a separate, embedded scenario-based communication
 prototype under `src/sector-sim-studio/`. Its role switch demonstrates learner,
 tutor, and administrator views; tutors can edit scenarios and review completed
 practice, while administrators can configure the scenario template and manage
-demo learners and collections. The roleplay partner and feedback are local,
-scripted demonstrations rather than AI services. All prototype state lives in
-React memory and is cleared when the page is refreshed or left; the app does
-not use browser storage, authentication, network APIs, or secret keys.
+demo learners and collections. A sample-setting switch presents three
+distinct cohorts: first-year systems analysis in a computer science degree,
+client-intake practice in Cert IV Veterinary Nursing, and CEFR B1 workplace
+English for financial-services staff. The scenario editor starts with four
+required fields; administrators can add optional fields to the single template.
+The roleplay partner and feedback are local, scripted demonstrations rather
+than AI services. All prototype state lives in React memory and is cleared when
+the page is refreshed or left; the app does not use browser storage,
+authentication, network APIs, or secret keys. Its warm, paper-and-coffee
+interface is intentionally distinct from the rest of the portfolio.
 
 ## Run locally
 

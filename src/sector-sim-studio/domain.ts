@@ -1,5 +1,20 @@
 export type UserRole = 'admin' | 'tutor' | 'learner';
 export type ElicitationTechnique = 'open' | 'probe' | 'scope' | 'summary';
+export type DomainId = 'software-engineering' | 'vet-nursing' | 'financial-english';
+
+export interface DemoPersona {
+  name: string;
+  title: string;
+}
+
+export interface SampleDomain {
+  id: DomainId;
+  label: string;
+  course: string;
+  collectionId: string;
+  scenarioId: string;
+  personas: Record<UserRole, DemoPersona>;
+}
 
 export interface TemplateField {
   id: string;
@@ -17,12 +32,15 @@ export interface InformationFact {
 
 export interface Scenario {
   id: string;
+  domainId: DomainId;
   title: string;
   description: string;
   fields: Record<string, string>;
   collectionId: string;
   isActive: boolean;
   facts: InformationFact[];
+  sampleQuestions: [string, string, string];
+  partnerReplies: Record<'open' | 'probe' | 'scope' | 'summary' | 'fallback', string>;
 }
 
 export interface DialogueTurn {
@@ -36,6 +54,7 @@ export interface DialogueTurn {
 export interface ScenarioAttempt {
   id: string;
   scenarioId: string;
+  domainId: DomainId;
   scenarioTitle: string;
   learnerId: string;
   learnerName: string;
@@ -47,15 +66,57 @@ export interface ScenarioAttempt {
 
 export interface Learner {
   id: string;
+  domainId: DomainId;
   name: string;
+  profile: string;
   collectionIds: string[];
 }
 
 export interface ScenarioCollection {
   id: string;
+  domainId: DomainId;
   name: string;
   description: string;
 }
+
+export const initialDomains: SampleDomain[] = [
+  {
+    id: 'software-engineering',
+    label: 'Software engineering',
+    course: 'BSc Computer Science · Software Engineering · Year 1',
+    collectionId: 'collection-software',
+    scenarioId: 'scenario-sports-centre',
+    personas: {
+      admin: { name: 'Dr. Avery Wells', title: 'School administrator & course coordinator' },
+      tutor: { name: 'Jamie Foster', title: 'Systems analysis workshop tutor' },
+      learner: { name: 'Casey Tran', title: 'First-year computer science student' },
+    },
+  },
+  {
+    id: 'vet-nursing',
+    label: 'Veterinary nursing',
+    course: 'Cert IV Veterinary Nursing · In-class client-intake workshop',
+    collectionId: 'collection-vet',
+    scenarioId: 'scenario-vet-intake',
+    personas: {
+      admin: { name: 'Priya Nair', title: 'Vet Nursing course coordinator' },
+      tutor: { name: 'Morgan Cole', title: 'TAFE / RTO veterinary nursing trainer' },
+      learner: { name: 'Riley Bennett', title: 'Adult trainee · Certificate III in Animal Care' },
+    },
+  },
+  {
+    id: 'financial-english',
+    label: 'Financial-services English',
+    course: 'Private language institute · China-based finance team · CEFR B1 · 16 weeks · 3 × 2-hour lessons/week',
+    collectionId: 'collection-finance',
+    scenarioId: 'scenario-financial-client',
+    personas: {
+      admin: { name: 'Lin Zhang', title: 'Senior teacher · needs-analysis & syllabus lead' },
+      tutor: { name: 'Robin Chen', title: 'Experienced English teacher · new to financial services' },
+      learner: { name: 'Wei Liu', title: 'Financial adviser · intermediate English user' },
+    },
+  },
+];
 
 export const defaultTemplateFields: TemplateField[] = [
   {
@@ -86,130 +147,213 @@ export const defaultTemplateFields: TemplateField[] = [
     maxLength: 1600,
     required: true,
   },
-  {
-    id: 'context-setting',
-    label: 'Context / setting',
-    description: 'Optional location, background, or other useful context.',
-    maxLength: 800,
-    required: false,
-  },
-  {
-    id: 'evaluation-notes',
-    label: 'Evaluation notes',
-    description: 'Optional skills or behaviours to include in the feedback.',
-    maxLength: 800,
-    required: false,
-  },
 ];
 
 export const initialCollections: ScenarioCollection[] = [
   {
-    id: 'collection-discovery',
-    name: 'Discovery foundations',
-    description: 'Practise eliciting needs, constraints, and success criteria.',
+    id: 'collection-software',
+    domainId: 'software-engineering',
+    name: 'Year 1 · Systems analysis',
+    description: 'Assessment practice: understand a small business before proposing a solution.',
   },
   {
-    id: 'collection-workplace',
-    name: 'Workplace conversations',
-    description: 'Rehearse clear and respectful professional communication.',
+    id: 'collection-vet',
+    domainId: 'vet-nursing',
+    name: 'Vet nursing · Client intake',
+    description: 'Practise collecting a clear history for the veterinary team.',
+  },
+  {
+    id: 'collection-finance',
+    domainId: 'financial-english',
+    name: 'Financial English · Client meetings',
+    description: 'Practise plain-English questions, summaries, and careful boundaries.',
   },
 ];
 
 export const initialLearners: Learner[] = [
   {
-    id: 'learner-demo',
-    name: 'Casey Morgan · demo learner',
-    collectionIds: ['collection-discovery', 'collection-workplace'],
+    id: 'learner-software',
+    domainId: 'software-engineering',
+    name: 'Casey Tran',
+    profile: 'Year 1 BSc Computer Science · Software Engineering stream',
+    collectionIds: ['collection-software'],
   },
   {
-    id: 'learner-jordan',
-    name: 'Jordan Lee · demo learner',
-    collectionIds: ['collection-discovery'],
+    id: 'learner-vet',
+    domainId: 'vet-nursing',
+    name: 'Riley Bennett',
+    profile: 'Adult Cert IV trainee · already holds Certificate III in Animal Care',
+    collectionIds: ['collection-vet'],
   },
   {
-    id: 'learner-samira',
-    name: 'Samira Chen · demo learner',
-    collectionIds: ['collection-workplace'],
+    id: 'learner-finance',
+    domainId: 'financial-english',
+    name: 'Wei Liu',
+    profile: 'Financial adviser · B1 English · clearer client conversations',
+    collectionIds: ['collection-finance'],
   },
 ];
 
+export const defaultPartnerReplies: Record<
+  DomainId,
+  Scenario['partnerReplies']
+> = {
+  'software-engineering': {
+    open: 'Which users or part of the registration journey would you like to understand first?',
+    probe: 'I can explain more. Which part of the current process would you like me to describe?',
+    scope: 'It would help to agree what belongs in a first release. Which boundary should we talk through?',
+    summary: 'That is a fair summary. What should we confirm before you write up the requirements?',
+    fallback: 'I am not sure I have explained that clearly. What would you like to ask about the users, the current process, or the first release?',
+  },
+  'vet-nursing': {
+    open: 'I can tell you more about Pepper. What would be most useful to record for the veterinary team?',
+    probe: 'I will try to remember. Is there a particular symptom or change you would like me to explain?',
+    scope: 'That is important to pass on. What would you like the vet to review first?',
+    summary: 'Yes, that is what I have noticed. Is there anything else you need to note for the vet?',
+    fallback: 'I am a little worried and may have missed something. Could you ask one question at a time about Pepper and when this started?',
+  },
+  'financial-english': {
+    open: 'I am still learning how local investment works. What would you like to know about my goals?',
+    probe: 'I can explain my thinking. Would it help to talk about my time frame or how much risk I feel comfortable with?',
+    scope: 'I would like general information today, not a promise or personal recommendation. What can we clarify together?',
+    summary: 'Yes, that is what I mean. Could you recap the key points in simple language so I can check I understood?',
+    fallback: 'I am not sure I understood. Could you ask one short question, and explain any difficult financial words?',
+  },
+};
+
 export const initialScenarios: Scenario[] = [
   {
-    id: 'scenario-inventory',
-    title: 'Untangling the stockroom requests',
-    description:
-      'Discover what a branch supervisor needs from a new stock-ordering process.',
-    collectionId: 'collection-discovery',
+    id: 'scenario-sports-centre',
+    domainId: 'software-engineering',
+    title: 'A better season at the sports centre',
+    description: 'Interview a centre manager before proposing a player and events web app.',
+    collectionId: 'collection-software',
     isActive: true,
     fields: {
-      'learner-role': 'Business analyst',
-      'partner-role': 'A busy branch supervisor',
+      'learner-role': 'First-year software engineering student completing a systems analysis task',
+      'partner-role': 'Manager of a Perth community sports centre',
       'open-information':
-        'The organisation wants to make stock ordering easier for its branches. The current process causes delays, and the operations team has asked you to find out what should change.',
+        'The centre uses paper forms, email, and spreadsheets to register players, share weekend events, and send updates to families. The manager wants a simpler web app. Find out who uses the service and what is not working before suggesting requirements.',
       'withheld-information':
-        'Three branches submit requests, but only the branch supervisor can approve a purchase.\nDuplicate requests happen when staff cannot see an order that is already waiting for approval.\nFor the first release, branches need to see request status; automatic supplier ordering is out of scope.\nA useful outcome would be fewer duplicate requests and a clear approval trail.',
-      'context-setting': 'A short discovery meeting at the end of a busy shift.',
-      'evaluation-notes':
-        'Listen for open questions, respectful probing, and a concise check-back.',
+        'Many families register more than one child, and volunteers also need to add players to a team.\nEvent sign-ups are missed because event details and player registrations are kept in separate places.\nFor the first release, the centre needs player registration and event sign-ups; online membership payments can stay out of scope.\nThe manager wants fewer incomplete registrations and a reliable way to contact families about schedule changes.',
     },
     facts: [
       {
-        id: 'inventory-roles',
-        text: 'Three branches submit requests, but only the branch supervisor can approve a purchase.',
+        id: 'sports-users',
+        text: 'Many families register more than one child, and volunteers also need to add players to a team.',
         technique: 'open',
       },
       {
-        id: 'inventory-duplicates',
-        text: 'Duplicate requests happen when staff cannot see an order that is already waiting for approval.',
+        id: 'sports-event-signups',
+        text: 'Event sign-ups and coaching notices are missed because updates are split across social pages and spreadsheets.',
         technique: 'probe',
       },
       {
-        id: 'inventory-scope',
-        text: 'For the first release, branches need to see request status; automatic supplier ordering is out of scope.',
+        id: 'sports-scope',
+        text: 'For the first release, the centre needs player registration and event sign-ups; online membership payments can stay out of scope.',
         technique: 'scope',
       },
       {
-        id: 'inventory-success',
-        text: 'A useful outcome would be fewer duplicate requests and a clear approval trail.',
+        id: 'sports-success',
+        text: 'The manager wants fewer incomplete registrations and a reliable way to contact families about schedule changes.',
         technique: 'probe',
       },
     ],
+    sampleQuestions: [
+      'Who needs to use the registration service, and who updates player details?',
+      'Could you tell me more about why event sign-ups get missed?',
+      'What should be in scope for the first release, and what can stay out of scope?',
+    ],
+    partnerReplies: defaultPartnerReplies['software-engineering'],
   },
   {
-    id: 'scenario-handover',
-    title: 'A clearer shift handover',
-    description:
-      'Help a team lead explain what makes end-of-shift handovers unreliable.',
-    collectionId: 'collection-workplace',
+    id: 'scenario-vet-intake',
+    domainId: 'vet-nursing',
+    title: 'Taking a clear first history',
+    description: 'Practise listening to a pet owner and recording details for the veterinary team.',
+    collectionId: 'collection-vet',
     isActive: true,
     fields: {
-      'learner-role': 'Team coach',
-      'partner-role': 'A frontline team lead',
+      'learner-role': 'Cert IV Veterinary Nursing trainee with a Certificate III in Animal Care',
+      'partner-role': 'Owner of Pepper, a seven-year-old terrier',
       'open-information':
-        'The team has raised concerns about missed details during shift changes. You have been asked to understand the situation before recommending a change.',
+        'Pepper has seemed unwell since this morning. The owner has brought her to the clinic and is worried. Ask clear, calm questions and record what the owner says for the veterinary team. Your task is information gathering, not diagnosis.',
       'withheld-information':
-        'Urgent customer issues are currently passed on verbally.\nThe evening team does not have access to the shared incident log.\nThe team would like a short, consistent handover with clear ownership.',
-      'context-setting': 'A quiet moment during a shift overlap.',
-      'evaluation-notes':
-        'Acknowledge the pressure on both teams and check understanding.',
+        'Pepper vomited twice early this morning, and the owner first noticed it just after breakfast.\nPepper has eaten less than usual and is drinking only small amounts of water.\nYesterday the owner found a soft toy with a piece missing, but did not see Pepper swallow anything.\nPepper takes no regular medication; the owner is unsure when her last vaccination was.',
     },
     facts: [
       {
-        id: 'handover-urgent',
-        text: 'Urgent customer issues are currently passed on verbally.',
+        id: 'pepper-onset',
+        text: 'Pepper vomited twice early this morning, and the owner first noticed it just after breakfast.',
         technique: 'open',
       },
       {
-        id: 'handover-log',
-        text: 'The evening team does not have access to the shared incident log.',
+        id: 'pepper-appetite',
+        text: 'Pepper has eaten less than usual and is drinking only small amounts of water.',
         technique: 'probe',
       },
       {
-        id: 'handover-success',
-        text: 'The team would like a short, consistent handover with clear ownership.',
+        id: 'pepper-toy',
+        text: 'Yesterday the owner found a soft toy with a piece missing, but did not see Pepper swallow anything.',
+        technique: 'probe',
+      },
+      {
+        id: 'pepper-medication',
+        text: 'Pepper takes no regular medication; the owner is unsure when her last vaccination was.',
         technique: 'scope',
       },
     ],
+    sampleQuestions: [
+      'When did Pepper first seem unwell, and what did you notice?',
+      'Could you tell me more about how often she has vomited and what she has been drinking?',
+      'What should I record for the vet to review first?',
+    ],
+    partnerReplies: defaultPartnerReplies['vet-nursing'],
+  },
+  {
+    id: 'scenario-financial-client',
+    domainId: 'financial-english',
+    title: 'Understanding a new client’s goals',
+    description: 'Practise a clear, careful first conversation about local investment interests.',
+    collectionId: 'collection-finance',
+    isActive: true,
+    fields: {
+      'learner-role':
+        'Financial adviser practising workplace English at CEFR B1 level',
+      'partner-role': 'English-speaking client visiting from Hong Kong',
+      'open-information':
+        'The client is curious about businesses in the local region and has a budget in mind, but does not know the local market. Ask about goals, time frame, and comfort with risk. Use clear language, check understanding, and do not promise returns or give legal advice.',
+      'withheld-information':
+        'The client is interested in renewable energy and local food businesses, and is considering investing around 50,000 US dollars.\nThe client hopes to invest for about five years and is uncomfortable with large losses.\nThe client wants a plain-English overview of the local process, not a recommendation today.\nThe client has questions about tax and local rules; they should be referred to a qualified specialist rather than guessed at.',
+    },
+    facts: [
+      {
+        id: 'client-interest',
+        text: 'The client is interested in renewable energy and local food businesses, and is considering investing around 50,000 US dollars.',
+        technique: 'open',
+      },
+      {
+        id: 'client-horizon',
+        text: 'The client hopes to invest for about five years and is uncomfortable with large losses.',
+        technique: 'probe',
+      },
+      {
+        id: 'client-boundary',
+        text: 'The client wants a plain-English overview of the local process, not a recommendation today.',
+        technique: 'scope',
+      },
+      {
+        id: 'client-rules',
+        text: 'The client has questions about tax and local rules; they should be referred to a qualified specialist rather than guessed at.',
+        technique: 'probe',
+      },
+    ],
+    sampleQuestions: [
+      'Which types of local business interest you, and what budget do you have in mind?',
+      'Could you tell me more about your time frame and how much risk feels comfortable?',
+      'What would you like to understand today, and what should stay out of scope?',
+    ],
+    partnerReplies: defaultPartnerReplies['financial-english'],
   },
 ];
 
@@ -217,7 +361,7 @@ export function identifyTechnique(message: string): ElicitationTechnique | null 
   const text = message.toLowerCase();
 
   if (
-    /\b(in scope|out of scope|scope|priority|prioritise|prioritize|success criteria|acceptance criteria|first release)\b/.test(
+    /\b(in scope|out of scope|scope|priority|prioritise|prioritize|success criteria|acceptance criteria|first release|what should i record|record for the vet|handover|what should we focus on)\b/.test(
       text,
     )
   ) {
@@ -225,7 +369,7 @@ export function identifyTechnique(message: string): ElicitationTechnique | null 
   }
 
   if (
-    /\b(why|what led|what caused|tell me more|expand on|could you expand|what happens when|how often)\b/.test(
+    /\b(why|what led|what caused|tell me more|more about|expand on|could you expand|what happens when|how often|how many|how much|risk|symptoms?)\b/.test(
       text,
     )
   ) {
@@ -264,37 +408,13 @@ export function buildPartnerReply(
 
   if (availableFact) {
     return {
-      text: `That's a helpful question. ${availableFact.text}`,
+      text: availableFact.text,
       fact: availableFact,
     };
   }
 
-  if (technique === 'summary') {
-    return {
-      text: 'You have captured part of what I mean. What else would you like to check before suggesting a change?',
-    };
-  }
-
-  if (technique === 'scope') {
-    return {
-      text: 'It would help to agree what matters most first. Which outcome or boundary would you like to explore?',
-    };
-  }
-
-  if (technique === 'probe') {
-    return {
-      text: 'I can explain more. Which part of that would be most useful to unpack?',
-    };
-  }
-
-  if (technique === 'open') {
-    return {
-      text: 'Let me think about that. Could you ask a little more about the people involved, what happens now, or what a good outcome looks like?',
-    };
-  }
-
   return {
-    text: 'I am not sure I have explained that clearly. Could you ask an open question, explore why it happens, or check what success would look like?',
+    text: scenario.partnerReplies[technique ?? 'fallback'],
   };
 }
 
@@ -331,10 +451,10 @@ export function buildFeedback(dialogue: DialogueTurn[], facts: InformationFact[]
     : 'You stayed with the scenario and kept the conversation moving.';
   const nextStep = hasProbe
     ? 'Your follow-up explored a reason or consequence rather than stopping at the first answer.'
-    : 'Try a follow-up such as “Why does that happen?” or “Could you tell me more?” to uncover a reason.';
+    : 'Try a gentle follow-up to learn more about what is behind the first answer.';
   const focus = hasScopeQuestion
-    ? 'You checked priorities or boundaries, which helps keep a proposed solution focused.'
-    : 'Before proposing a solution, ask what success looks like and what should stay out of scope.';
+    ? 'You checked a priority or boundary before wrapping up.'
+    : 'Before wrapping up, check the most important priority or boundary.';
 
   return {
     score,
@@ -349,67 +469,52 @@ export function buildFeedback(dialogue: DialogueTurn[], facts: InformationFact[]
   };
 }
 
-export function createDemoAttempt(scenario: Scenario): ScenarioAttempt {
+export function createDemoAttempt(
+  scenario: Scenario,
+  learner: Learner,
+): ScenarioAttempt {
+  const dialogue: DialogueTurn[] = [
+    {
+      id: `${scenario.id}-opening`,
+      speaker: 'partner',
+      text:
+        scenario.fields['open-information'] ??
+        'I would like to explain the situation and what I need.',
+      time: '9:24 AM',
+    },
+  ];
+  let revealedFactIds: string[] = [];
+
+  for (const [index, question] of scenario.sampleQuestions.entries()) {
+    dialogue.push({
+      id: `${scenario.id}-learner-${index}`,
+      speaker: 'learner',
+      text: question,
+      time: `9:${25 + index * 2} AM`,
+    });
+    const reply = buildPartnerReply(scenario, question, revealedFactIds);
+    dialogue.push({
+      id: `${scenario.id}-partner-${index}`,
+      speaker: 'partner',
+      text: reply.text,
+      time: `9:${25 + index * 2} AM`,
+      revealedFact: reply.fact?.id,
+    });
+    if (reply.fact) revealedFactIds = [...revealedFactIds, reply.fact.id];
+  }
+
+  const result = buildFeedback(dialogue, scenario.facts);
+
   return {
-    id: 'attempt-demo',
+    id: `attempt-demo-${scenario.id}`,
     scenarioId: scenario.id,
+    domainId: scenario.domainId,
     scenarioTitle: scenario.title,
-    learnerId: 'learner-jordan',
-    learnerName: 'Jordan Lee · demo learner',
+    learnerId: learner.id,
+    learnerName: learner.name,
     completedAt: new Date().toISOString(),
-    dialogue: [
-      {
-        id: 'demo-1',
-        speaker: 'partner',
-        text: 'We have had some trouble with the way stock requests are handled, and I would like it to be less confusing for the branches.',
-        time: '9:24 AM',
-      },
-      {
-        id: 'demo-2',
-        speaker: 'learner',
-        text: 'Could you walk me through who is involved in the approval process?',
-        time: '9:25 AM',
-      },
-      {
-        id: 'demo-3',
-        speaker: 'partner',
-        text: `That's a helpful question. ${scenario.facts[0]?.text ?? 'Several people contribute to the process.'}`,
-        time: '9:25 AM',
-        revealedFact: scenario.facts[0]?.id,
-      },
-      {
-        id: 'demo-4',
-        speaker: 'learner',
-        text: 'Why do duplicate requests happen?',
-        time: '9:27 AM',
-      },
-      {
-        id: 'demo-5',
-        speaker: 'partner',
-        text: `That's a helpful question. ${scenario.facts[1]?.text ?? 'The team has noticed repeat requests.'}`,
-        time: '9:27 AM',
-        revealedFact: scenario.facts[1]?.id,
-      },
-      {
-        id: 'demo-6',
-        speaker: 'learner',
-        text: 'To check my understanding, the team needs a clearer process. What should be in scope for the first release?',
-        time: '9:29 AM',
-      },
-      {
-        id: 'demo-7',
-        speaker: 'partner',
-        text: `That's a helpful question. ${scenario.facts[2]?.text ?? 'A simple first step would be most useful.'}`,
-        time: '9:29 AM',
-        revealedFact: scenario.facts[2]?.id,
-      },
-    ],
-    feedback: [
-      'You used an open question to invite the other person to explain their situation.',
-      'Your follow-up explored a reason or consequence rather than stopping at the first answer.',
-      'You checked priorities or boundaries, which helps keep a proposed solution focused.',
-      'You uncovered 3 of 4 available information details.',
-    ],
-    score: 3,
+    dialogue,
+    feedback: result.feedback,
+    score: result.score,
   };
 }

@@ -3,8 +3,12 @@ import { describe, it } from 'node:test'
 import {
   buildFeedback,
   buildPartnerReply,
+  createDemoAttempt,
   createFactsFromText,
+  defaultTemplateFields,
   identifyTechnique,
+  initialDomains,
+  initialLearners,
   initialScenarios,
 } from '../../src/sector-sim-studio/domain'
 import type { DialogueTurn } from '../../src/sector-sim-studio/domain'
@@ -22,8 +26,8 @@ describe('Sector Sim Studio local roleplay', () => {
       'Who is involved in approving these requests?',
       [],
     )
-    assert.equal(purposefulReply.fact?.id, 'inventory-roles')
-    assert.match(purposefulReply.text, /only the branch supervisor can approve/)
+    assert.equal(purposefulReply.fact?.id, 'sports-users')
+    assert.match(purposefulReply.text, /families register more than one child/)
   })
 
   it('reveals only one matching fact per turn and advances on a later probe', () => {
@@ -32,20 +36,28 @@ describe('Sector Sim Studio local roleplay', () => {
       'What is happening when a request is submitted?',
       [],
     )
-    assert.equal(first.fact?.id, 'inventory-roles')
+    assert.equal(first.fact?.id, 'sports-users')
 
     const second = buildPartnerReply(
       scenario,
       'Why do duplicate requests happen?',
       [first.fact!.id],
     )
-    assert.equal(second.fact?.id, 'inventory-duplicates')
+    assert.equal(second.fact?.id, 'sports-event-signups')
     assert.equal(second.text.includes(scenario.facts[2].text), false)
   })
 
   it('identifies scope checks and builds separate facts from authored lines', () => {
     assert.equal(
       identifyTechnique('What is in scope for the first release?'),
+      'scope',
+    )
+    assert.equal(
+      identifyTechnique('How much risk feels comfortable for you?'),
+      'probe',
+    )
+    assert.equal(
+      identifyTechnique('What should I record for the vet to review?'),
       'scope',
     )
     assert.deepEqual(
@@ -85,5 +97,56 @@ describe('Sector Sim Studio local roleplay', () => {
     const result = buildFeedback(dialogue, scenario.facts)
     assert.equal(result.score, 3)
     assert.equal(result.feedback.length, 4)
+  })
+
+  it('provides three distinct sample domains with matching role and learner contexts', () => {
+    assert.deepEqual(
+      initialDomains.map((domain) => domain.id),
+      ['software-engineering', 'vet-nursing', 'financial-english'],
+    )
+    for (const domain of initialDomains) {
+      const scenarioForDomain = initialScenarios.find(
+        (item) => item.domainId === domain.id,
+      )
+      const learnerForDomain = initialLearners.find(
+        (item) => item.domainId === domain.id,
+      )
+      assert.equal(scenarioForDomain?.collectionId, domain.collectionId)
+      assert.equal(learnerForDomain?.collectionIds.includes(domain.collectionId), true)
+      assert.ok(domain.personas.admin.title.length > 0)
+      assert.ok(domain.personas.tutor.title.length > 0)
+      assert.ok(domain.personas.learner.title.length > 0)
+    }
+  })
+
+  it('seeds a role-matched conversation and review in each teaching context', () => {
+    for (const scenarioForDomain of initialScenarios) {
+      const learner = initialLearners.find(
+        (item) => item.domainId === scenarioForDomain.domainId,
+      )
+      assert.ok(learner)
+
+      const attempt = createDemoAttempt(scenarioForDomain, learner)
+      const transcript = attempt.dialogue.map((turn) => turn.text).join('\n')
+      assert.equal(attempt.learnerId, learner.id)
+      assert.equal(attempt.domainId, scenarioForDomain.domainId)
+      assert.ok(transcript.includes(scenarioForDomain.sampleQuestions[0]))
+      assert.equal(
+        attempt.dialogue.filter((turn) => turn.revealedFact).length,
+        3,
+      )
+    }
+  })
+
+  it('keeps the default scenario template to the four essential fields', () => {
+    assert.deepEqual(
+      defaultTemplateFields.map((field) => [field.label, field.required]),
+      [
+        ['Learner role', true],
+        ['Partner role', true],
+        ['Open information', true],
+        ['Withheld information', true],
+      ],
+    )
   })
 })
