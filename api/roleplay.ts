@@ -1,5 +1,5 @@
 import { handleRoleplayRequest } from '../server/sector-sim-studio/roleplay.ts';
 
-export default function roleplay(request: Request) {
-  return handleRoleplayRequest(request);
-}
+export default {
+  fetch: handleRoleplayRequest,
+};

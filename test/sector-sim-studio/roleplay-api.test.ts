@@ -5,6 +5,9 @@ import {
   MAX_BODY_BYTES,
 } from '../../server/sector-sim-studio/roleplay'
 import { initialScenarios } from '../../src/sector-sim-studio/domain'
+import { requestRoleplayTurn } from '../../src/sector-sim-studio/roleplayApi'
+import type { RoleplayRequest } from '../../src/sector-sim-studio/roleplayApi'
+import roleplayApi from '../../api/roleplay'
 
 const scenario = initialScenarios[0]
 
@@ -23,7 +26,7 @@ function request(
   })
 }
 
-function roleplayInput(message: string) {
+function roleplayInput(message: string): RoleplayRequest {
   return {
     mode: 'message',
     scenario: {
@@ -40,6 +43,34 @@ function roleplayInput(message: string) {
 }
 
 describe('OpenAI roleplay API boundary', () => {
+  it('exports a Vercel Web Standard fetch handler', async () => {
+    assert.equal(typeof roleplayApi.fetch, 'function')
+    const response = await roleplayApi.fetch(
+      new Request('https://portfolio.example/api/roleplay', { method: 'GET' }),
+    )
+
+    assert.equal(response.status, 405)
+    assert.match(response.headers.get('content-type') ?? '', /application\/json/)
+  })
+
+  it('reports the HTTP status when the API route returns non-JSON content', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async () =>
+      new Response('<!doctype html><title>Not Found</title>', {
+        status: 404,
+        headers: { 'Content-Type': 'text/html' },
+      })
+
+    try {
+      await assert.rejects(
+        () => requestRoleplayTurn(roleplayInput('Who uses the service?')),
+        /HTTP 404.*serverless API route is deployed/,
+      )
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
   it('fails clearly when the server key is not configured', async () => {
     const handler = createRoleplayHandler({ getApiKey: () => undefined })
     const response = await handler(

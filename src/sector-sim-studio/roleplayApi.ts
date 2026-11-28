@@ -35,11 +35,20 @@ export async function requestRoleplayTurn(
     );
   }
 
+  let responseBody: string;
+  try {
+    responseBody = await response.text();
+  } catch {
+    throw new Error('Could not read the roleplay service response.');
+  }
+
   let payload: unknown;
   try {
-    payload = await response.json();
+    payload = JSON.parse(responseBody) as unknown;
   } catch {
-    throw new Error('The roleplay service returned an unreadable response.');
+    throw new Error(
+      `The roleplay API returned non-JSON content (HTTP ${response.status}). Check that the serverless API route is deployed.`,
+    );
   }
 
   if (!response.ok) {
