@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "tsc -p tsconfig.test.json && node --import tsx --test test/number-puzzle/calculator.test.ts test/number-puzzle/generators.test.ts test/number-puzzle/progress.test.ts test/sector-sim-studio/domain.test.ts",
+    "test": "tsc -p tsconfig.test.json && node --import tsx --test test/number-puzzle/calculator.test.ts test/number-puzzle/generators.test.ts test/number-puzzle/progress.test.ts test/sector-sim-studio/domain.test.ts test/sector-sim-studio/roleplay-api.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {
+    "openai": "^7.65.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import {
+  createRoleplayHandler,
+  MAX_BODY_BYTES,
+} from '../../server/sector-sim-studio/roleplay'
+import { initialScenarios } from '../../src/sector-sim-studio/domain'
+
+const scenario = initialScenarios[0]
+
+function request(
+  body: unknown,
+  headers: Record<string, string> = {},
+) {
+  return new Request('http://localhost/api/roleplay', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-forwarded-for': '203.0.113.8',
+      ...headers,
+    },
+    body: JSON.stringify(body),
+  })
+}
+
+function roleplayInput(message: string) {
+  return {
+    mode: 'message',
+    scenario: {
+      title: scenario.title,
+      learnerRole: scenario.fields['learner-role'],
+      partnerRole: scenario.fields['partner-role'],
+      openInformation: scenario.fields['open-information'],
+      facts: scenario.facts,
+    },
+    dialogue: [],
+    revealedFactIds: [],
+    message,
+  }
+}
+
+describe('OpenAI roleplay API boundary', () => {
+  it('fails clearly when the server key is not configured', async () => {
+    const handler = createRoleplayHandler({ getApiKey: () => undefined })
+    const response = await handler(
+      request({ ...roleplayInput('Who are the users?'), mode: 'message' }),
+    )
+    const payload = await response.json()
+
+    assert.equal(response.status, 503)
+    assert.match(payload.error, /OPENAI_API_KEY/)
+    assert.doesNotMatch(JSON.stringify(payload), /sk-[a-zA-Z0-9]/)
+  })
+
+  it('passes only matching, unrevealed facts to the model and filters returned ids', async () => {
+    let eligibleFactIds: string[] = []
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async (_input, eligibleFacts) => {
+        eligibleFactIds = eligibleFacts.map((fact) => fact.id)
+        return JSON.stringify({
+          reply: 'Families often register more than one child.',
+          revealedFactIds: ['sports-users', 'sports-scope', 'unknown-id'],
+        })
+      },
+    })
+    const response = await handler(request(roleplayInput('Who uses the service?')))
+    const payload = await response.json()
+
+    assert.equal(response.status, 200)
+    assert.deepEqual(eligibleFactIds, ['sports-users'])
+    assert.deepEqual(payload.revealedFactIds, ['sports-users'])
+  })
+
+  it('does not pass hidden facts on a non-eliciting message', async () => {
+    let eligibleFactCount = -1
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async (_input, eligibleFacts) => {
+        eligibleFactCount = eligibleFacts.length
+        return { reply: 'Could you ask me a little more?', revealedFactIds: [] }
+      },
+    })
+    const response = await handler(request(roleplayInput('Okay, I see.')))
+
+    assert.equal(response.status, 200)
+    assert.equal(eligibleFactCount, 0)
+  })
+
+  it('does not re-enable a fact already revealed before the retained dialogue', async () => {
+    let eligibleFactCount = -1
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async (_input, eligibleFacts) => {
+        eligibleFactCount = eligibleFacts.length
+        return { reply: 'Could you ask me a little more?', revealedFactIds: [] }
+      },
+    })
+    const response = await handler(
+      request({
+        ...roleplayInput('Who uses the service?'),
+        revealedFactIds: ['sports-users'],
+      }),
+    )
+
+    assert.equal(response.status, 200)
+    assert.equal(eligibleFactCount, 0)
+  })
+
+  it('rejects malformed or oversized requests before calling the model', async () => {
+    let generated = false
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async () => {
+        generated = true
+        return { reply: 'A reply.', revealedFactIds: [] }
+      },
+    })
+    const invalid = await handler(request({ mode: 'message' }))
+    const oversized = await handler(
+      new Request('http://localhost/api/roleplay', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': String(MAX_BODY_BYTES + 1),
+        },
+        body: '{}',
+      }),
+    )
+
+    assert.equal(invalid.status, 400)
+    assert.equal(oversized.status, 413)
+    assert.equal(generated, false)
+  })
+
+  it('limits requests from one client address within a minute', async () => {
+    let now = 1_000_000
+    const handler = createRoleplayHandler({
+      getApiKey: () => undefined,
+      now: () => now,
+    })
+    let lastResponse: Response | undefined
+    for (let index = 0; index < 21; index += 1) {
+      lastResponse = await handler(request(roleplayInput('Hello.')))
+    }
+
+    assert.equal(lastResponse?.status, 429)
+    now += 60_001
+    const afterWindow = await handler(request(roleplayInput('Hello.')))
+    assert.equal(afterWindow.status, 503)
+  })
+
+  it('rejects non-POST methods', async () => {
+    const handler = createRoleplayHandler()
+    const response = await handler(
+      new Request('http://localhost/api/roleplay', { method: 'GET' }),
+    )
+    assert.equal(response.status, 405)
+    assert.equal(response.headers.get('allow'), 'POST')
+  })
+
+  it('rejects cross-origin requests before processing their payload', async () => {
+    let generated = false
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async () => {
+        generated = true
+        return { reply: 'A reply.', revealedFactIds: [] }
+      },
+    })
+    const response = await handler(
+      request(roleplayInput('Who uses the service?'), {
+        Origin: 'https://other.example',
+      }),
+    )
+
+    assert.equal(response.status, 403)
+    assert.equal(generated, false)
+  })
+})

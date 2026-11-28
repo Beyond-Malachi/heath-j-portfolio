@@ -23,13 +23,36 @@ practice, while administrators can configure the scenario template and manage
 demo learners and collections. A sample-setting switch presents three
 distinct cohorts: first-year systems analysis in a computer science degree,
 client-intake practice in Cert IV Veterinary Nursing, and CEFR B1 workplace
-English for financial-services staff. The scenario editor starts with four
-required fields; administrators can add optional fields to the single template.
-The roleplay partner and feedback are local, scripted demonstrations rather
-than AI services. All prototype state lives in React memory and is cleared when
-the page is refreshed or left; the app does not use browser storage,
-authentication, network APIs, or secret keys. Its warm, paper-and-coffee
-interface is intentionally distinct from the rest of the portfolio.
+English for financial-services staff. The scenario editor starts with four required
+fields; administrators can add optional fields to the single template. The
+Practice view supports a server-side OpenAI partner as well as a local scripted
+demo. App state lives in React memory and is cleared when the page is refreshed
+or left; the app does not use browser storage or authentication. Its warm,
+paper-and-coffee interface is intentionally distinct from the rest of the
+portfolio.
+
+### OpenAI roleplay integration
+
+The Practice view can use either an OpenAI-powered conversation partner or the
+local scripted demo. The server-side handler at `api/roleplay.ts` calls the
+OpenAI Responses API; the browser never receives the API key. To try it locally,
+copy `.env.example` to `.env.local`, add your key as `OPENAI_API_KEY`, then
+restart `npm run dev`. Never use a `VITE_` prefix, put a key in source control,
+or paste it into chat. For Vercel, add `OPENAI_API_KEY` under the project's
+Environment Variables and redeploy.
+
+The handler uses `gpt-4.1-mini`, disables response storage, limits request size,
+turn history, output length, and per-IP request rate, and only sends hidden
+details that match the learner's current elicitation type. These limits are
+best-effort in-memory protection, not authentication or a production billing
+control. If the site is public, apply provider spending limits and host-level
+rate limits before enabling the AI option broadly.
+
+AI mode sends the scenario and conversation to OpenAI to generate responses.
+Do not enter real names, patient records, financial account data, or other
+sensitive information. App state is not persisted, but `store: false` is not a
+promise about provider-side retention; review the OpenAI API data controls for
+your account before using real learner or client data.
 
 ## Run locally
 

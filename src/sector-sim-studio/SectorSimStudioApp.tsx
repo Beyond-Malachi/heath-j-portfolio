@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   buildFeedback,
@@ -23,10 +23,13 @@ import type {
   TemplateField,
   UserRole,
 } from './domain';
+import { requestRoleplayTurn } from './roleplayApi';
+import type { RoleplayRequest } from './roleplayApi';
 import './SectorSimStudio.css';
 
 type ViewId = 'practice' | 'scenarios' | 'reviews' | 'workspace' | 'template' | 'history';
 type PracticeStatus = 'ready' | 'playing' | 'complete';
+type ConversationMode = 'ai' | 'scripted';
 
 const roleLabels: Record<UserRole, string> = {
   admin: 'Admin',
@@ -62,6 +65,8 @@ function formatTime() {
 
 function SectorSimStudioApp() {
   const [role, setRole] = useState<UserRole>('learner');
+  const [conversationMode, setConversationMode] =
+    useState<ConversationMode>('ai');
   const [selectedDomainId, setSelectedDomainId] = useState<DomainId>(
     initialDomains[0].id,
   );
@@ -88,6 +93,9 @@ function SectorSimStudioApp() {
   const [revealedFactIds, setRevealedFactIds] = useState<string[]>([]);
   const [practiceStatus, setPracticeStatus] = useState<PracticeStatus>('ready');
   const [draftMessage, setDraftMessage] = useState('');
+  const [aiPending, setAiPending] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const activeRequestId = useRef(0);
   const [editingScenario, setEditingScenario] = useState<Scenario | null | undefined>();
   const [templateNotice, setTemplateNotice] = useState('');
   const [collectionName, setCollectionName] = useState('');
@@ -142,17 +150,21 @@ function SectorSimStudioApp() {
   }, [role]);
 
   const changeRole = (nextRole: UserRole) => {
+    activeRequestId.current += 1;
     setRole(nextRole);
     setView('practice');
     setPracticeStatus('ready');
     setDialogue([]);
     setRevealedFactIds([]);
     setDraftMessage('');
+    setAiPending(false);
+    setAiError('');
   };
 
   const changeDomain = (nextDomainId: DomainId) => {
     const nextDomain = initialDomains.find((domain) => domain.id === nextDomainId);
     if (!nextDomain) return;
+    activeRequestId.current += 1;
     setSelectedDomainId(nextDomain.id);
     setSelectedScenarioId(nextDomain.scenarioId);
     setView('practice');
@@ -160,38 +172,105 @@ function SectorSimStudioApp() {
     setDialogue([]);
     setRevealedFactIds([]);
     setDraftMessage('');
+    setAiPending(false);
+    setAiError('');
     setReviewAttemptId(null);
   };
 
-  const beginPractice = () => {
+  const buildRoleplayRequest = (
+    scenario: Scenario,
+    mode: RoleplayRequest['mode'],
+    conversation: DialogueTurn[],
+    message: string,
+    knownRevealedFactIds: string[] = [],
+  ): RoleplayRequest => ({
+    mode,
+    scenario: {
+      title: scenario.title,
+      learnerRole: scenario.fields['learner-role'] ?? 'Learner',
+      partnerRole: scenario.fields['partner-role'] ?? 'Conversation partner',
+      openInformation: scenario.fields['open-information'] ?? '',
+      facts: scenario.facts,
+    },
+    dialogue: conversation.slice(-20).map(({ speaker, text, revealedFact }) => ({
+      speaker,
+      text,
+      ...(revealedFact ? { revealedFact } : {}),
+    })),
+    revealedFactIds: knownRevealedFactIds,
+    message,
+  });
+
+  const beginPractice = async () => {
     if (!selectedScenario) return;
-    setDialogue([
-      {
-        id: makeId('turn'),
-        speaker: 'partner',
-        text:
-          selectedScenario.fields['open-information'] ||
-          'I would like to talk through a challenge and what might help.',
-        time: formatTime(),
-      },
-    ]);
+    activeRequestId.current += 1;
+    const requestId = activeRequestId.current;
+    setAiError('');
     setRevealedFactIds([]);
     setDraftMessage('');
     setPracticeStatus('playing');
+    if (conversationMode === 'scripted') {
+      setDialogue([
+        {
+          id: makeId('turn'),
+          speaker: 'partner',
+          text: 'I am happy to talk. What would you like to know first?',
+          time: formatTime(),
+        },
+      ]);
+      return;
+    }
+
+    setDialogue([]);
+    setAiPending(true);
+    try {
+      const response = await requestRoleplayTurn(
+        buildRoleplayRequest(selectedScenario, 'opening', [], ''),
+      );
+      if (requestId !== activeRequestId.current) return;
+      setDialogue([
+        {
+          id: makeId('turn'),
+          speaker: 'partner',
+          text: response.reply,
+          time: formatTime(),
+          revealedFact: response.revealedFactIds[0],
+        },
+      ]);
+      setRevealedFactIds(response.revealedFactIds);
+    } catch (error) {
+      if (requestId !== activeRequestId.current) return;
+      setPracticeStatus('ready');
+      setAiError(
+        error instanceof Error
+          ? error.message
+          : 'The AI partner could not start. Please try again.',
+      );
+    } finally {
+      if (requestId === activeRequestId.current) setAiPending(false);
+    }
   };
 
   const selectPracticeScenario = (scenarioId: string) => {
+    activeRequestId.current += 1;
     setSelectedScenarioId(scenarioId);
     setPracticeStatus('ready');
     setDialogue([]);
     setRevealedFactIds([]);
     setDraftMessage('');
+    setAiPending(false);
+    setAiError('');
   };
 
-  const sendMessage = (event: FormEvent<HTMLFormElement>) => {
+  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = draftMessage.trim();
-    if (!text || !selectedScenario || practiceStatus !== 'playing') return;
+    if (
+      !text ||
+      !selectedScenario ||
+      practiceStatus !== 'playing' ||
+      aiPending
+    ) return;
 
     const learnerTurn: DialogueTurn = {
       id: makeId('turn'),
@@ -199,27 +278,79 @@ function SectorSimStudioApp() {
       text,
       time: formatTime(),
     };
-    const reply = buildPartnerReply(selectedScenario, text, revealedFactIds);
-    const partnerTurn: DialogueTurn = {
-      id: makeId('turn'),
-      speaker: 'partner',
-      text: reply.text,
-      time: formatTime(),
-      revealedFact: reply.fact?.id,
-    };
-
-    setDialogue((current) => [...current, learnerTurn, partnerTurn]);
-    if (reply.fact) {
-      const factId = reply.fact.id;
-      setRevealedFactIds((current) => [...current, factId]);
-    }
+    const priorDialogue = dialogue;
+    const requestId = activeRequestId.current;
+    setAiError('');
+    setDialogue([...priorDialogue, learnerTurn]);
     setDraftMessage('');
+
+    if (conversationMode === 'scripted') {
+      const reply = buildPartnerReply(selectedScenario, text, revealedFactIds);
+      setDialogue((current) => [
+        ...current,
+        {
+          id: makeId('turn'),
+          speaker: 'partner',
+          text: reply.text,
+          time: formatTime(),
+          revealedFact: reply.fact?.id,
+        },
+      ]);
+      if (reply.fact) {
+        setRevealedFactIds((current) => [...current, reply.fact!.id]);
+      }
+      return;
+    }
+
+    setAiPending(true);
+    try {
+      const response = await requestRoleplayTurn(
+        buildRoleplayRequest(
+          selectedScenario,
+          'message',
+          [...priorDialogue, learnerTurn],
+          text,
+          revealedFactIds,
+        ),
+      );
+      if (requestId !== activeRequestId.current) return;
+      setDialogue((current) => [
+        ...current,
+        {
+          id: makeId('turn'),
+          speaker: 'partner',
+          text: response.reply,
+          time: formatTime(),
+          revealedFact: response.revealedFactIds[0],
+        },
+      ]);
+      if (response.revealedFactIds[0]) {
+        setRevealedFactIds((current) => [
+          ...current,
+          response.revealedFactIds[0],
+        ]);
+      }
+    } catch (error) {
+      if (requestId !== activeRequestId.current) return;
+      setDialogue((current) =>
+        current.filter((turn) => turn.id !== learnerTurn.id),
+      );
+      setDraftMessage(text);
+      setAiError(
+        error instanceof Error
+          ? error.message
+          : 'The AI partner could not reply. Please try again.',
+      );
+    } finally {
+      if (requestId === activeRequestId.current) setAiPending(false);
+    }
   };
 
   const finishPractice = () => {
     if (
       !selectedScenario ||
       !currentLearner ||
+      aiPending ||
       !dialogue.some((turn) => turn.speaker === 'learner')
     ) {
       return;
@@ -399,6 +530,17 @@ function SectorSimStudioApp() {
     setTemplateNotice('New field added. Changes apply immediately to the scenario editor.');
   };
 
+  const changeConversationMode = (mode: ConversationMode) => {
+    activeRequestId.current += 1;
+    setConversationMode(mode);
+    setPracticeStatus('ready');
+    setDialogue([]);
+    setRevealedFactIds([]);
+    setDraftMessage('');
+    setAiPending(false);
+    setAiError('');
+  };
+
   const updateTemplateField = (
     fieldId: string,
     update: Partial<TemplateField>,
@@ -545,6 +687,10 @@ function SectorSimStudioApp() {
             draftMessage={draftMessage}
             onDraftMessage={setDraftMessage}
             currentLearner={currentLearner}
+            mode={conversationMode}
+            onModeChange={changeConversationMode}
+            aiPending={aiPending}
+            aiError={aiError}
           />
         )}
 
@@ -616,7 +762,11 @@ function SectorSimStudioApp() {
 
       <footer className="ss-footer">
         <span>SECTOR SIM STUDIO <span aria-hidden="true">·</span> INTERACTION PROTOTYPE</span>
-        <span>Local scripted responses · No data is sent or saved</span>
+        <span>
+          {conversationMode === 'ai'
+            ? 'AI replies use OpenAI · App data is not persisted'
+            : 'Scripted replies stay local · App data is not persisted'}
+        </span>
       </footer>
 
       {editingScenario !== undefined && (
@@ -651,6 +801,10 @@ function PracticeView({
   draftMessage,
   onDraftMessage,
   currentLearner,
+  mode,
+  onModeChange,
+  aiPending,
+  aiError,
 }: {
   scenarios: Scenario[];
   collections: ScenarioCollection[];
@@ -666,6 +820,10 @@ function PracticeView({
   draftMessage: string;
   onDraftMessage: (value: string) => void;
   currentLearner: Learner | undefined;
+  mode: ConversationMode;
+  onModeChange: (mode: ConversationMode) => void;
+  aiPending: boolean;
+  aiError: string;
 }) {
   const learnerTurns = dialogue.filter((turn) => turn.speaker === 'learner');
   const unlocked = dialogue.some((turn) => turn.revealedFact);
@@ -680,6 +838,39 @@ function PracticeView({
 
   return (
     <div className="ss-practice-layout">
+      <section className="ss-practice-mode" aria-label="Roleplay response mode">
+        <div className="ss-mode-heading">
+          <strong>Conversation partner</strong>
+          <span>Choose how replies are generated</span>
+        </div>
+        <div className="ss-mode-options" role="group" aria-label="Conversation partner mode">
+          <button
+            type="button"
+            className={mode === 'ai' ? 'is-selected' : ''}
+            aria-pressed={mode === 'ai'}
+            disabled={status === 'playing' || aiPending}
+            onClick={() => onModeChange('ai')}
+          >
+            <span className="ss-mode-dot ss-ai-dot" />
+            AI partner
+          </button>
+          <button
+            type="button"
+            className={mode === 'scripted' ? 'is-selected' : ''}
+            aria-pressed={mode === 'scripted'}
+            disabled={status === 'playing' || aiPending}
+            onClick={() => onModeChange('scripted')}
+          >
+            <span className="ss-mode-dot ss-scripted-dot" />
+            Scripted demo
+          </button>
+        </div>
+        <p className="ss-ai-disclosure">
+          {mode === 'ai'
+            ? 'AI mode sends this scenario and your messages to OpenAI for replies. Use sample details only; avoid real names, client records, or sensitive information.'
+            : 'Scripted demo runs locally with simple question patterns and no external AI request.'}
+        </p>
+      </section>
       <aside className="ss-practice-rail">
         <div className="ss-rail-heading">
           <div>
@@ -764,12 +955,29 @@ function PracticeView({
                 <div className="ss-start-row">
                   <div>
                     <strong>Ready when you are.</strong>
-                    <span>Try a question that helps you understand the other person's needs.</span>
+                    <span>
+                      {mode === 'ai'
+                        ? 'Start with one question. The partner will respond to your lead.'
+                        : 'Try a question that helps you understand the other person’s needs.'}
+                    </span>
                   </div>
-                  <button className="ss-primary-button" type="button" onClick={onStart}>
-                    Start conversation <span aria-hidden="true">→</span>
+                  <button
+                    className="ss-primary-button"
+                    type="button"
+                    onClick={onStart}
+                    disabled={aiPending}
+                  >
+                    {aiPending
+                      ? 'Starting…'
+                      : mode === 'ai'
+                        ? 'Start AI conversation'
+                        : 'Start conversation'}
+                    {!aiPending && <span aria-hidden="true">→</span>}
                   </button>
                 </div>
+                {aiError && (
+                  <p className="ss-ai-error" role="alert">{aiError}</p>
+                )}
               </>
             )}
 
@@ -811,9 +1019,18 @@ function PracticeView({
                       </article>
                     );
                   })}
+                  {aiPending && (
+                    <div className="ss-partner-thinking" role="status">
+                      <span className="ss-thinking-dots" aria-hidden="true"><i /><i /><i /></span>
+                      Your conversation partner is thinking…
+                    </div>
+                  )}
                 </div>
                 {status === 'playing' && (
                   <div className="ss-chat-controls">
+                    {aiError && (
+                      <p className="ss-ai-error" role="alert">{aiError}</p>
+                    )}
                     <div className="ss-chat-hint">
                       <span aria-hidden="true">↳</span>
                       {unlocked
@@ -829,7 +1046,7 @@ function PracticeView({
                         value={draftMessage}
                         onChange={(event) => onDraftMessage(event.target.value)}
                         onKeyDown={(event) => {
-                          if (event.key === 'Enter' && !event.shiftKey) {
+                          if (!aiPending && event.key === 'Enter' && !event.shiftKey) {
                             event.preventDefault();
                             event.currentTarget.form?.requestSubmit();
                           }
@@ -837,11 +1054,12 @@ function PracticeView({
                         placeholder="Write what you would say…"
                         rows={2}
                         maxLength={1000}
+                        disabled={aiPending}
                       />
                       <button
                         className="ss-send-button"
                         type="submit"
-                        disabled={!draftMessage.trim()}
+                        disabled={!draftMessage.trim() || aiPending}
                         aria-label="Send message"
                       >
                         <span aria-hidden="true">↑</span>
@@ -850,7 +1068,12 @@ function PracticeView({
                     <div className="ss-composer-bottom">
                       <span>Enter to send <span>·</span> Shift + Enter for a new line</span>
                       {learnerTurns.length > 0 && (
-                        <button className="ss-end-button" type="button" onClick={onFinish}>
+                        <button
+                          className="ss-end-button"
+                          type="button"
+                          onClick={onFinish}
+                          disabled={aiPending}
+                        >
                           End conversation <span aria-hidden="true">↗</span>
                         </button>
                       )}
