@@ -5,9 +5,9 @@ A React and TypeScript portfolio site built with Vite.
 ## Pages
 
 The top navigation links to five hash-addressable pages: `#home`, `#blog`,
-`#number-puzzle`, `#app-2`, and `#app-3`. The same navigation and Return to Top
-link are available on every page. Blog is under development; App 2 and App 3
-are pending.
+`#number-puzzle`, `#app-2` (Sector Sim Studio), and `#app-3`. The same
+navigation and Return to Top link are available on every page. Blog and App 3
+are under development.
 
 The Number Puzzle page embeds the Psychometric Pattern Pilot app. It includes
 five difficulty levels, hints and answer explanations, an on-screen calculator,
@@ -15,6 +15,15 @@ locally saved progress, and a site-wide light/dark theme preference. Theme
 controls are in the shared top navigation. Its puzzle logic and UI are
 maintained under `src/number-puzzle/`, based on
 [psych-pattern-puzzle](https://github.com/Beyond-Malachi/psych-pattern-puzzle).
+
+Sector Sim Studio is a separate, embedded scenario-based communication
+prototype under `src/sector-sim-studio/`. Its role switch demonstrates learner,
+tutor, and administrator views; tutors can edit scenarios and review completed
+practice, while administrators can configure the scenario template and manage
+demo learners and collections. The roleplay partner and feedback are local,
+scripted demonstrations rather than AI services. All prototype state lives in
+React memory and is cleared when the page is refreshed or left; the app does
+not use browser storage, authentication, network APIs, or secret keys.
 
 ## Run locally
 
@@ -33,6 +42,8 @@ npm test
 
 The suites under `test/number-puzzle/` cover calculator numeric limits, puzzle
 difficulty and generation boundaries, and progress history and persistence.
+The suite under `test/sector-sim-studio/` covers local elicitation responses
+and feedback scoring.
 
 ## Project links and media
 

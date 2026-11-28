@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import NumberPuzzleApp from './number-puzzle/NumberPuzzleApp';
+import SectorSimStudioApp from './sector-sim-studio/SectorSimStudioApp';
 import './App.css';
 
 type ProjectLink = {
@@ -175,7 +176,7 @@ const pages: { id: PageId; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'blog', label: 'Blog' },
   { id: 'number-puzzle', label: 'Number Puzzle' },
-  { id: 'app-2', label: 'App 2' },
+  { id: 'app-2', label: 'Sector Sim Studio' },
   { id: 'app-3', label: 'App 3' },
 ];
 
@@ -414,10 +415,12 @@ function DisplayPortfolioHomepage() {
           </section>
         ) : activePage === 'number-puzzle' ? (
           <NumberPuzzleApp theme={theme} />
+        ) : activePage === 'app-2' ? (
+          <SectorSimStudioApp />
         ) : (
           <section className="standalone-page content-section">
-            <p className="eyebrow">{activePage === 'app-2' ? 'App 2' : 'App 3'}</p>
-            <h1>{activePage === 'app-2' ? 'App 2' : 'App 3'}</h1>
+            <p className="eyebrow">App 3</p>
+            <h1>App 3</h1>
             <p className="development-status">Pending</p>
             <p>
               This page is reserved for a future app of a similar level of
