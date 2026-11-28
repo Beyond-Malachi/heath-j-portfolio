@@ -323,6 +323,26 @@ function parseModelOutput(
   return { reply: parsed.reply.trim(), revealedFactIds };
 }
 
+function providerErrorDetails(error: unknown) {
+  const stack =
+    error instanceof Error
+      ? error.stack?.split('\n').slice(1, 7).join('\n')
+      : undefined;
+  if (error instanceof APIError) {
+    return {
+      name: error.name,
+      status: error.status,
+      code: error.code,
+      type: error.type,
+      stack,
+    };
+  }
+  return {
+    name: error instanceof Error ? error.name : 'UnknownError',
+    stack,
+  };
+}
+
 async function generateWithOpenAI(
   apiKey: string,
   request: ValidatedRequest,
@@ -401,7 +421,7 @@ function providerErrorResponse(error: unknown) {
   }
   console.error(
     'OpenAI roleplay request failed.',
-    error instanceof Error ? error.name : 'UnknownError',
+    providerErrorDetails(error),
   );
   return jsonResponse(
     { error: 'The AI partner could not complete this turn. Please try again.' },

@@ -102,6 +102,32 @@ describe('OpenAI roleplay API boundary', () => {
     }
   })
 
+  it('logs provider error diagnostics without logging the error message', async () => {
+    const logged: unknown[][] = []
+    const originalConsoleError = console.error
+    console.error = (...args: Parameters<typeof console.error>) => {
+      logged.push(args)
+    }
+
+    try {
+      const handler = createRoleplayHandler({
+        getApiKey: () => 'test-key-not-a-real-credential',
+        generate: async () => {
+          throw new Error('private provider response')
+        },
+      })
+      const response = await handler(request(roleplayInput('Hello?')))
+
+      assert.equal(response.status, 502)
+      assert.match(JSON.stringify(logged), /OpenAI roleplay request failed/)
+      assert.match(JSON.stringify(logged), /"name":"Error"/)
+      assert.match(JSON.stringify(logged), /"stack":/)
+      assert.doesNotMatch(JSON.stringify(logged), /private provider response/)
+    } finally {
+      console.error = originalConsoleError
+    }
+  })
+
   it('passes only matching, unrevealed facts to the model and filters returned ids', async () => {
     let eligibleFactIds: string[] = []
     const handler = createRoleplayHandler({
