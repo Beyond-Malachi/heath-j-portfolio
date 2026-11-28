@@ -37,7 +37,8 @@ portfolio.
 The Practice view can use either an OpenAI-powered conversation partner or the
 local scripted demo. The Vercel Web Standard function at `api/roleplay.ts`
 calls the OpenAI Responses API using `OPENAI_API_KEY` from the server
-environment; the browser never receives the key. To try it locally,
+environment; `vercel.json` packages its imported TypeScript modules with the
+function, and the browser never receives the key. To try it locally,
 copy `.env.example` to `.env.local`, add your key as `OPENAI_API_KEY`, then
 restart `npm run dev`. Never use a `VITE_` prefix, put a key in source control,
 or paste it into chat. In Vercel, enable `OPENAI_API_KEY` for the deployment
