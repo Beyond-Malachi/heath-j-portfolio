@@ -1,5 +1,10 @@
 export type UserRole = 'admin' | 'tutor' | 'learner';
-export type ElicitationTechnique = 'open' | 'probe' | 'scope' | 'summary';
+export type ElicitationTechnique =
+  | 'open'
+  | 'closed'
+  | 'probe'
+  | 'scope'
+  | 'summary';
 export type DomainId = 'software-engineering' | 'vet-nursing' | 'financial-english';
 
 export interface DemoPersona {
@@ -40,7 +45,10 @@ export interface Scenario {
   isActive: boolean;
   facts: InformationFact[];
   sampleQuestions: [string, string, string];
-  partnerReplies: Record<'open' | 'probe' | 'scope' | 'summary' | 'fallback', string>;
+  partnerReplies: Record<
+    'open' | 'closed' | 'probe' | 'scope' | 'summary' | 'fallback',
+    string
+  >;
 }
 
 export interface DialogueTurn {
@@ -200,6 +208,7 @@ export const defaultPartnerReplies: Record<
 > = {
   'software-engineering': {
     open: 'Which users or part of the registration journey would you like to understand first?',
+    closed: 'I would need to check our current records to be certain about that detail.',
     probe: 'I can explain more. Which part of the current process would you like me to describe?',
     scope: 'It would help to agree what belongs in a first release. Which boundary should we talk through?',
     summary: 'That is a fair summary. What should we confirm before you write up the requirements?',
@@ -207,6 +216,7 @@ export const defaultPartnerReplies: Record<
   },
   'vet-nursing': {
     open: 'I can tell you more about Pepper. What would be most useful to record for the veterinary team?',
+    closed: 'I am not sure about that detail, but I can tell you what I have noticed.',
     probe: 'I will try to remember. Is there a particular symptom or change you would like me to explain?',
     scope: 'That is important to pass on. What would you like the vet to review first?',
     summary: 'Yes, that is what I have noticed. Is there anything else you need to note for the vet?',
@@ -214,6 +224,7 @@ export const defaultPartnerReplies: Record<
   },
   'financial-english': {
     open: 'I am still learning how local investment works. What would you like to know about my goals?',
+    closed: 'I am not sure about that detail; I only know what I have been told about my own plans.',
     probe: 'I can explain my thinking. Would it help to talk about my time frame or how much risk I feel comfortable with?',
     scope: 'I would like general information today, not a promise or personal recommendation. What can we clarify together?',
     summary: 'Yes, that is what I mean. Could you recap the key points in simple language so I can check I understood?',
@@ -235,13 +246,18 @@ export const initialScenarios: Scenario[] = [
       'open-information':
         'The centre uses paper forms, email, and spreadsheets for registrations, events, and family updates. The manager wants a simpler web app. Find out who uses it and what is not working before suggesting requirements.',
       'withheld-information':
-        'Many families register more than one child, and volunteers also need to add players to a team.\nEvent sign-ups are missed because event details and player registrations are kept in separate places.\nFor the first release, the centre needs player registration and event sign-ups; online membership payments can stay out of scope.\nThe manager wants fewer incomplete registrations and a reliable way to contact families about schedule changes.',
+        'Many families register more than one child, and volunteers also need to add players to a team.\nSome activities are split into junior and adult age groups, but the age bands vary by sport and are not recorded consistently.\nEvent sign-ups are missed because event details and player registrations are kept in separate places.\nFor the first release, the centre needs player registration and event sign-ups; online membership payments can stay out of scope.\nThe manager wants fewer incomplete registrations and a reliable way to contact families about schedule changes.',
     },
     facts: [
       {
         id: 'sports-users',
         text: 'Many families register more than one child, and volunteers also need to add players to a team.',
         technique: 'open',
+      },
+      {
+        id: 'sports-age-groups',
+        text: 'Some activities are split into junior and adult age groups, but the age bands vary by sport and are not recorded consistently.',
+        technique: 'closed',
       },
       {
         id: 'sports-event-signups',
@@ -384,6 +400,18 @@ export function identifyTechnique(message: string): ElicitationTechnique | null 
     return 'summary';
   }
 
+  if (/^\s*(can|could) you (tell|describe|explain|share|outline)\b/.test(text)) {
+    return 'open';
+  }
+
+  if (
+    /^\s*(is|are|do|does|did|can|could|has|have|will|would|was|were)\b/.test(
+      text,
+    )
+  ) {
+    return 'closed';
+  }
+
   if (
     /\b(what|which|who|when|where|how|could you|would you|can you|tell me|describe|walk me through|explain)\b/.test(
       text,
@@ -401,10 +429,18 @@ export function buildPartnerReply(
   revealedFactIds: string[],
 ): { text: string; fact?: InformationFact } {
   const technique = identifyTechnique(message);
-  const availableFact = scenario.facts.find(
+  const matchingFacts = scenario.facts.filter(
     (fact) =>
       fact.technique === technique && !revealedFactIds.includes(fact.id),
   );
+  const availableFact =
+    matchingFacts[0] ??
+    (technique === 'closed'
+      ? scenario.facts.find(
+          (fact) =>
+            fact.technique === 'open' && !revealedFactIds.includes(fact.id),
+        )
+      : undefined);
 
   if (availableFact) {
     return {

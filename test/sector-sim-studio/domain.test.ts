@@ -30,6 +30,35 @@ describe('Sector Sim Studio local roleplay', () => {
     assert.match(purposefulReply.text, /families register more than one child/)
   })
 
+  it('answers direct yes/no questions with the matching stakeholder fact', () => {
+    const reply = buildPartnerReply(
+      scenario,
+      'Are any events or sporting groups categorised by age?',
+      [],
+    )
+
+    assert.equal(reply.fact?.id, 'sports-age-groups')
+    assert.match(reply.text, /junior and adult age groups/)
+    assert.equal(
+      identifyTechnique('Are any events or sporting groups categorised by age?'),
+      'closed',
+    )
+    assert.equal(
+      buildFeedback(
+        [
+          {
+            id: 'closed-question',
+            speaker: 'learner',
+            text: 'Are any events or sporting groups categorised by age?',
+            time: '10:00 AM',
+          },
+        ],
+        scenario.facts,
+      ).score,
+      0,
+    )
+  })
+
   it('reveals only one matching fact per turn and advances on a later probe', () => {
     const first = buildPartnerReply(
       scenario,
@@ -44,7 +73,11 @@ describe('Sector Sim Studio local roleplay', () => {
       [first.fact!.id],
     )
     assert.equal(second.fact?.id, 'sports-event-signups')
-    assert.equal(second.text.includes(scenario.facts[2].text), false)
+    const unrevealedScopeFact = scenario.facts.find(
+      (fact) => fact.id === 'sports-scope',
+    )
+    assert.ok(unrevealedScopeFact)
+    assert.equal(second.text.includes(unrevealedScopeFact.text), false)
   })
 
   it('identifies scope checks and builds separate facts from authored lines', () => {

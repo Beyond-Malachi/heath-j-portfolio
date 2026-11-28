@@ -128,7 +128,7 @@ describe('OpenAI roleplay API boundary', () => {
     }
   })
 
-  it('omits response verbosity and logs the rejected API parameter', async () => {
+  it('sends explicit partner guidance and logs the rejected API parameter', async () => {
     const originalFetch = globalThis.fetch
     const originalConsoleError = console.error
     let requestBody: Record<string, unknown> | undefined
@@ -141,7 +141,7 @@ describe('OpenAI roleplay API boundary', () => {
           error: {
             message: 'private provider response',
             type: 'invalid_request_error',
-            param: 'text.verbosity',
+            param: 'text.format',
             code: 'unsupported_value',
           },
         }),
@@ -158,11 +158,23 @@ describe('OpenAI roleplay API boundary', () => {
       })
       const response = await handler(request(roleplayInput('Hello?')))
       const text = requestBody?.text as Record<string, unknown> | undefined
+      const instructions =
+        typeof requestBody?.instructions === 'string'
+          ? requestBody.instructions
+          : ''
 
       assert.equal(response.status, 502)
       assert.ok(requestBody)
       assert.equal('verbosity' in (text ?? {}), false)
-      assert.match(JSON.stringify(logged), /"param":"text\.verbosity"/)
+      assert.match(instructions, /conversation partner described by partnerRole/)
+      assert.match(instructions, /human is the learner described by learnerRole/)
+      assert.match(instructions, /On the opening turn, begin in character/)
+      assert.match(instructions, /answer the learner's latest question directly first/)
+      assert.match(instructions, /Do not return the same question to the learner/)
+      assert.match(instructions, /sports-centre manager and business stakeholder/)
+      assert.match(instructions, /Pepper's owner, not a veterinary professional/)
+      assert.match(instructions, /mock client and the learner is the financial adviser/)
+      assert.match(JSON.stringify(logged), /"param":"text\.format"/)
       assert.doesNotMatch(JSON.stringify(logged), /private provider response/)
     } finally {
       globalThis.fetch = originalFetch
@@ -188,6 +200,28 @@ describe('OpenAI roleplay API boundary', () => {
     assert.equal(response.status, 200)
     assert.deepEqual(eligibleFactIds, ['sports-users'])
     assert.deepEqual(payload.revealedFactIds, ['sports-users'])
+  })
+
+  it('makes matching facts available for direct yes/no questions', async () => {
+    let eligibleFactIds: string[] = []
+    let technique: string | null = null
+    const handler = createRoleplayHandler({
+      getApiKey: () => 'test-key-not-a-real-credential',
+      generate: async (_input, eligibleFacts, elicitationTechnique) => {
+        eligibleFactIds = eligibleFacts.map((fact) => fact.id)
+        technique = elicitationTechnique
+        return { reply: 'Some activities use junior and adult age groups.', revealedFactIds: ['sports-age-groups'] }
+      },
+    })
+    const response = await handler(
+      request(roleplayInput('Are any events or sporting groups categorised by age?')),
+    )
+    const payload = await response.json()
+
+    assert.equal(response.status, 200)
+    assert.equal(technique, 'closed')
+    assert.deepEqual(eligibleFactIds, ['sports-age-groups'])
+    assert.deepEqual(payload.revealedFactIds, ['sports-age-groups'])
   })
 
   it('does not pass hidden facts on a non-eliciting message', async () => {

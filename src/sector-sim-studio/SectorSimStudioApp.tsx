@@ -39,6 +39,7 @@ const roleLabels: Record<UserRole, string> = {
 
 const techniqueLabels = {
   open: 'Open question',
+  closed: 'Yes/no question',
   probe: 'Follow-up probe',
   scope: 'Scope check',
   summary: 'Check-back',
