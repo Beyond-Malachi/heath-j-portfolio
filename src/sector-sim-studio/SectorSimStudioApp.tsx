@@ -569,14 +569,11 @@ function SectorSimStudioApp() {
       <header className="ss-topbar">
         <a className="ss-brand" href="#app-2" aria-label="Sector Sim Studio home">
           <span className="ss-brand-mark" aria-hidden="true">S</span>
-          <span>
-            <strong>Sector Sim Studio</strong>
-            <small>Scenario-based communication practice</small>
-          </span>
+          <strong>Sector Sim Studio</strong>
         </a>
         <div className="ss-topbar-tools">
           <span className="ss-session-badge">
-            <span aria-hidden="true" /> Session-only demo
+            <span aria-hidden="true" /> Demo
           </span>
           <label className="ss-role-switch">
             <span>View as</span>
@@ -592,6 +589,32 @@ function SectorSimStudioApp() {
               ))}
             </select>
           </label>
+          <div
+            className="ss-demo-mode-switch"
+            role="group"
+            aria-label="Conversation partner mode"
+          >
+            <button
+              type="button"
+              className={conversationMode === 'ai' ? 'is-selected' : ''}
+              aria-pressed={conversationMode === 'ai'}
+              disabled={practiceStatus === 'playing' || aiPending}
+              onClick={() => changeConversationMode('ai')}
+            >
+              <span className="ss-mode-dot ss-ai-dot" aria-hidden="true" />
+              AI partner
+            </button>
+            <button
+              type="button"
+              className={conversationMode === 'scripted' ? 'is-selected' : ''}
+              aria-pressed={conversationMode === 'scripted'}
+              disabled={practiceStatus === 'playing' || aiPending}
+              onClick={() => changeConversationMode('scripted')}
+            >
+              <span className="ss-mode-dot ss-scripted-dot" aria-hidden="true" />
+              Scripted demo
+            </button>
+          </div>
         </div>
       </header>
 
@@ -628,44 +651,24 @@ function SectorSimStudioApp() {
       <main className="ss-main">
         <div className="ss-page-heading">
           <div>
-            <p className="ss-eyebrow">PRACTICE LAB <span> / </span> {role.toUpperCase()} VIEW</p>
             <h1>
-              {view === 'practice' && 'Practise the conversation.'}
+              {view === 'practice' && 'Practice'}
               {view === 'scenarios' && 'Scenario library'}
               {view === 'reviews' && 'Performance review'}
               {view === 'workspace' && 'People & collections'}
               {view === 'template' && 'Scenario template'}
               {view === 'history' && 'Your practice history'}
             </h1>
-            <p className="ss-page-subtitle">
-              {view === 'practice' &&
-                'Ask openly. Follow up. Check what you understood.'}
-              {view === 'scenarios' &&
-                'Create and maintain the practice scenarios available to your learners.'}
-              {view === 'reviews' &&
-                'Explore completed practice attempts, dialogue, and automated feedback.'}
-              {view === 'workspace' &&
-                'Organise demo learners and scenario collections for this session.'}
-              {view === 'template' &&
-                'Shape the fields tutors use when creating a scenario.'}
-              {view === 'history' &&
-                'Your completed conversations and the feedback they generated.'}
-            </p>
-          </div>
-          <div className="ss-role-chip">
-            <span className="ss-role-chip-dot" />
-            {roleLabels[role]} workspace
           </div>
         </div>
 
-        <section className="ss-domain-context" aria-label="Sample course and role">
+        <section className="ss-domain-context" aria-label="Sample course and user">
           <div className="ss-domain-course">
-            <span className="ss-context-caption">SAMPLE COURSE</span>
-            <strong>{activeDomain.label}</strong>
-            <span>{activeDomain.course}</span>
+            <span className="ss-context-caption">COURSE</span>
+            <strong>{activeDomain.course}</strong>
           </div>
           <div className="ss-domain-persona">
-            <span className="ss-context-caption">{roleLabels[role].toUpperCase()} SAMPLE USER</span>
+            <span className="ss-context-caption">SAMPLE USER</span>
             <strong>{activePersona.name}</strong>
             <span>{activePersona.title}</span>
           </div>
@@ -688,7 +691,6 @@ function SectorSimStudioApp() {
             onDraftMessage={setDraftMessage}
             currentLearner={currentLearner}
             mode={conversationMode}
-            onModeChange={changeConversationMode}
             aiPending={aiPending}
             aiError={aiError}
           />
@@ -760,15 +762,6 @@ function SectorSimStudioApp() {
         )}
       </main>
 
-      <footer className="ss-footer">
-        <span>SECTOR SIM STUDIO <span aria-hidden="true">·</span> INTERACTION PROTOTYPE</span>
-        <span>
-          {conversationMode === 'ai'
-            ? 'AI replies use OpenAI · App data is not persisted'
-            : 'Scripted replies stay local · App data is not persisted'}
-        </span>
-      </footer>
-
       {editingScenario !== undefined && (
         <ScenarioEditor
           key={editingScenario?.id ?? 'new-scenario'}
@@ -802,7 +795,6 @@ function PracticeView({
   onDraftMessage,
   currentLearner,
   mode,
-  onModeChange,
   aiPending,
   aiError,
 }: {
@@ -821,16 +813,11 @@ function PracticeView({
   onDraftMessage: (value: string) => void;
   currentLearner: Learner | undefined;
   mode: ConversationMode;
-  onModeChange: (mode: ConversationMode) => void;
   aiPending: boolean;
   aiError: string;
 }) {
   const learnerTurns = dialogue.filter((turn) => turn.speaker === 'learner');
-  const unlocked = dialogue.some((turn) => turn.revealedFact);
   const result = selectedScenario ? buildFeedback(dialogue, selectedScenario.facts) : null;
-  const collectionName = collections.find(
-    (collection) => collection.id === selectedScenario?.collectionId,
-  )?.name;
 
   const selectScenario = (scenarioId: string) => {
     onSelectScenario(scenarioId);
@@ -838,45 +825,14 @@ function PracticeView({
 
   return (
     <div className="ss-practice-layout">
-      <section className="ss-practice-mode" aria-label="Roleplay response mode">
-        <div className="ss-mode-heading">
-          <strong>Conversation partner</strong>
-          <span>Choose how replies are generated</span>
-        </div>
-        <div className="ss-mode-options" role="group" aria-label="Conversation partner mode">
-          <button
-            type="button"
-            className={mode === 'ai' ? 'is-selected' : ''}
-            aria-pressed={mode === 'ai'}
-            disabled={status === 'playing' || aiPending}
-            onClick={() => onModeChange('ai')}
-          >
-            <span className="ss-mode-dot ss-ai-dot" />
-            AI partner
-          </button>
-          <button
-            type="button"
-            className={mode === 'scripted' ? 'is-selected' : ''}
-            aria-pressed={mode === 'scripted'}
-            disabled={status === 'playing' || aiPending}
-            onClick={() => onModeChange('scripted')}
-          >
-            <span className="ss-mode-dot ss-scripted-dot" />
-            Scripted demo
-          </button>
-        </div>
-        <p className="ss-ai-disclosure">
-          {mode === 'ai'
-            ? 'AI mode sends this scenario and your messages to OpenAI for replies. Use sample details only; avoid real names, client records, or sensitive information.'
-            : 'Scripted demo runs locally with simple question patterns and no external AI request.'}
+      {mode === 'ai' && (
+        <p className="ss-ai-privacy-note">
+          AI turns are sent to OpenAI. Use sample data only.
         </p>
-      </section>
+      )}
       <aside className="ss-practice-rail">
         <div className="ss-rail-heading">
-          <div>
-            <p className="ss-eyebrow">YOUR SCENARIOS</p>
-            <h2>Choose a brief</h2>
-          </div>
+          <h2>Choose a scenario</h2>
           <span>{scenarios.length.toString().padStart(2, '0')}</span>
         </div>
         {scenarios.length === 0 ? (
@@ -923,12 +879,6 @@ function PracticeView({
           <>
             <div className="ss-conversation-heading">
               <div>
-                <div className="ss-conversation-meta">
-                  <span className="ss-live-dot" />
-                  {collectionName ?? 'Unassigned collection'}
-                  <span>·</span>
-                  Guided roleplay
-                </div>
                 <h2>{selectedScenario.title}</h2>
                 <p>{selectedScenario.description}</p>
               </div>
@@ -953,14 +903,6 @@ function PracticeView({
                   </div>
                 </div>
                 <div className="ss-start-row">
-                  <div>
-                    <strong>Ready when you are.</strong>
-                    <span>
-                      {mode === 'ai'
-                        ? 'Start with one question. The partner will respond to your lead.'
-                        : 'Try a question that helps you understand the other person’s needs.'}
-                    </span>
-                  </div>
                   <button
                     className="ss-primary-button"
                     type="button"
@@ -969,9 +911,7 @@ function PracticeView({
                   >
                     {aiPending
                       ? 'Starting…'
-                      : mode === 'ai'
-                        ? 'Start AI conversation'
-                        : 'Start conversation'}
+                      : 'Start conversation'}
                     {!aiPending && <span aria-hidden="true">→</span>}
                   </button>
                 </div>
@@ -1031,12 +971,6 @@ function PracticeView({
                     {aiError && (
                       <p className="ss-ai-error" role="alert">{aiError}</p>
                     )}
-                    <div className="ss-chat-hint">
-                      <span aria-hidden="true">↳</span>
-                      {unlocked
-                        ? 'Good discovery. Keep listening, or finish to review your feedback.'
-                        : 'Try “Could you tell me more about…?” or “What would success look like?”'}
-                    </div>
                     <form className="ss-composer" onSubmit={onSend}>
                       <label className="ss-sr-only" htmlFor="ss-message">
                         Your message

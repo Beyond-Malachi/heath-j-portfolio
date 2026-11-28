@@ -117,6 +117,11 @@ describe('Sector Sim Studio local roleplay', () => {
       assert.ok(domain.personas.tutor.title.length > 0)
       assert.ok(domain.personas.learner.title.length > 0)
     }
+    const sportsScenario = initialScenarios.find(
+      (item) => item.domainId === 'software-engineering',
+    )
+    assert.equal(sportsScenario?.fields['partner-role'], 'Pat Robins')
+    assert.match(sportsScenario?.description ?? '', /Interview Pat Robins, a centre manager/)
   })
 
   it('seeds a role-matched conversation and review in each teaching context', () => {

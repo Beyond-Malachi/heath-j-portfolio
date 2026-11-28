@@ -95,7 +95,7 @@ export const initialDomains: SampleDomain[] = [
   {
     id: 'vet-nursing',
     label: 'Veterinary nursing',
-    course: 'Cert IV Veterinary Nursing · In-class client-intake workshop',
+    course: 'Cert IV Veterinary Nursing',
     collectionId: 'collection-vet',
     scenarioId: 'scenario-vet-intake',
     personas: {
@@ -107,7 +107,7 @@ export const initialDomains: SampleDomain[] = [
   {
     id: 'financial-english',
     label: 'Financial-services English',
-    course: 'Private language institute · China-based finance team · CEFR B1 · 16 weeks · 3 × 2-hour lessons/week',
+    course: 'In-company English · CEFR B1 · 16 weeks',
     collectionId: 'collection-finance',
     scenarioId: 'scenario-financial-client',
     personas: {
@@ -226,14 +226,14 @@ export const initialScenarios: Scenario[] = [
     id: 'scenario-sports-centre',
     domainId: 'software-engineering',
     title: 'A better season at the sports centre',
-    description: 'Interview a centre manager before proposing a player and events web app.',
+    description: 'Interview Pat Robins, a centre manager, before proposing a player and events web app.',
     collectionId: 'collection-software',
     isActive: true,
     fields: {
-      'learner-role': 'First-year software engineering student completing a systems analysis task',
-      'partner-role': 'Manager of a Perth community sports centre',
+      'learner-role': 'First-year software engineering student',
+      'partner-role': 'Pat Robins',
       'open-information':
-        'The centre uses paper forms, email, and spreadsheets to register players, share weekend events, and send updates to families. The manager wants a simpler web app. Find out who uses the service and what is not working before suggesting requirements.',
+        'The centre uses paper forms, email, and spreadsheets for registrations, events, and family updates. The manager wants a simpler web app. Find out who uses it and what is not working before suggesting requirements.',
       'withheld-information':
         'Many families register more than one child, and volunteers also need to add players to a team.\nEvent sign-ups are missed because event details and player registrations are kept in separate places.\nFor the first release, the centre needs player registration and event sign-ups; online membership payments can stay out of scope.\nThe manager wants fewer incomplete registrations and a reliable way to contact families about schedule changes.',
     },

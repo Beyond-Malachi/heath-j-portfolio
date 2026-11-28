@@ -52,6 +52,25 @@ describe('OpenAI roleplay API boundary', () => {
     assert.doesNotMatch(JSON.stringify(payload), /sk-[a-zA-Z0-9]/)
   })
 
+  it('reads the API key from the server environment', async () => {
+    const previousKey = process.env.OPENAI_API_KEY
+    process.env.OPENAI_API_KEY = 'test-server-environment-key'
+    try {
+      const handler = createRoleplayHandler({
+        generate: async () => ({
+          reply: 'A reply.',
+          revealedFactIds: [],
+        }),
+      })
+      const response = await handler(request(roleplayInput('Who uses the service?')))
+
+      assert.equal(response.status, 200)
+    } finally {
+      if (previousKey === undefined) delete process.env.OPENAI_API_KEY
+      else process.env.OPENAI_API_KEY = previousKey
+    }
+  })
+
   it('passes only matching, unrevealed facts to the model and filters returned ids', async () => {
     let eligibleFactIds: string[] = []
     const handler = createRoleplayHandler({

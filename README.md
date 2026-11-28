@@ -20,7 +20,8 @@ Sector Sim Studio is a separate, embedded scenario-based communication
 prototype under `src/sector-sim-studio/`. Its role switch demonstrates learner,
 tutor, and administrator views; tutors can edit scenarios and review completed
 practice, while administrators can configure the scenario template and manage
-demo learners and collections. A sample-setting switch presents three
+demo learners and collections. Header controls switch demo role and conversation
+mode. A sample-setting switch presents three
 distinct cohorts: first-year systems analysis in a computer science degree,
 client-intake practice in Cert IV Veterinary Nursing, and CEFR B1 workplace
 English for financial-services staff. The scenario editor starts with four required
@@ -35,11 +36,13 @@ portfolio.
 
 The Practice view can use either an OpenAI-powered conversation partner or the
 local scripted demo. The server-side handler at `api/roleplay.ts` calls the
-OpenAI Responses API; the browser never receives the API key. To try it locally,
+OpenAI Responses API; Vercel reads `OPENAI_API_KEY` from the server environment,
+and the browser never receives the key. To try it locally,
 copy `.env.example` to `.env.local`, add your key as `OPENAI_API_KEY`, then
 restart `npm run dev`. Never use a `VITE_` prefix, put a key in source control,
-or paste it into chat. For Vercel, add `OPENAI_API_KEY` under the project's
-Environment Variables and redeploy.
+or paste it into chat. In Vercel, enable `OPENAI_API_KEY` for the deployment
+environment (Production, and Preview if needed) under Project Environment
+Variables, then redeploy.
 
 The handler uses `gpt-4.1-mini`, disables response storage, limits request size,
 turn history, output length, and per-IP request rate, and only sends hidden
