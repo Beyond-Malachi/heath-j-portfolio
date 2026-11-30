@@ -297,14 +297,16 @@ function DisplayPortfolioHomepage() {
               <p>
                 Hi, welcome to my portfolio. Thank you for taking the time to
                 find out more about my transition from English language teacher
-                to software engineer. As a learner, teacher, assessor,
-                supervisor, and teacher trainer, I gained experience in such
-                unique business contexts and had the privilege of interacting
-                and collaborating with amazing students, teachers, peers, and
-                mentors. I trust you&apos;ll see how these experiences have led
-                to an enthusiasm for meaningful, engaging application design
-                and development with an emphasis on clean, maintainable code
-                and architecture.
+                to software engineer. 
+                
+                As a learner, teacher, assessor, supervisor, and teacher trainer, 
+                I gained experience in a range of unique business contexts and 
+                had the privilege of interacting and collaborating with amazing 
+                students, teachers, peers, and mentors. I trust you&apos;ll see 
+                how these experiences have led to an enthusiasm for meaningful, 
+                engaging application design and development with an emphasis on 
+                meeting user requirements and clean, maintainable code and 
+                architecture.
               </p>
             </section>
 
@@ -326,7 +328,7 @@ function DisplayPortfolioHomepage() {
                 >
                   <i className="fab fa-github" aria-hidden="true"></i>
                 </a>
-                <a href="mailto:heath.jeffrey@gmail.com">
+                <a href="mailto:heath.jeffrey@outlook.com">
                   <i className="fas fa-envelope" aria-hidden="true"></i>{' '}
                   heath.jeffrey@gmail.com
                 </a>
@@ -334,15 +336,65 @@ function DisplayPortfolioHomepage() {
             </section>
 
             <section id="about-me" className="about-me content-section">
-              <h2>About Me</h2>
-              <p>*** Pending a more detailed follow on to the intro. ***</p>
+              <h2>About My Projects</h2>
+              <p>
+                Below, I&apos;ve selected a handful of projects to demonstrate the practical,  
+                (mock) user-focused, business contexts frequently used in my CS degree 
+                course assessment tasks. I have not included examples of systems analysis
+                and design documentation, architectural design, or test development projects.
+                I&apos;m happy to share examples on request.
+
+                You can also explore a few of my personal projects which are built into 
+                this portfolio, by following the menu links at the top. These are mostly
+                passion projects with a connection to my hobbies, previous career, or recent
+                job seeking experiences:
+                 
+                 * Number Puzzle: A guess the next number in the sequence puzzle, inspired 
+                 by a psychometric test that was part of a forward deployed software engineer.
+                 I was out of practice with that type of thinking and couldn&apos;t find a
+                 suitable app to get exactly the kind of practice I wanted. The &apos;Psychometric
+                 Pattern Pilot&apos; is a prototype for solving that need.
+                 
+                 * Sector Sim Studio: An LLM-enabled role-play simulator intended for 
+                 educational purposes. As an English language teacher, I had long wished students 
+                 could practice communicating with the low-anxiety safety of an AI partner in 
+                 specific contexts. I saw a similar need in vocational training courses (for 
+                 conventional contexts involving nurse and patient, barista and customer, baker 
+                 and health inspector, and more). And, as a computer science student, I wished 
+                 systems analysis tasks helped more with stakeholder engagement and requirements 
+                 gathering skills. This is I was out of practice with that type of thinking and 
+                 couldn&apos;t find a suitable app to get exactly the kind of practice I wanted. 
+                 The &apos;Psychometric Pattern Pilot&apos; is a demo version of a configurable 
+                 solution that could be used across such contexts.
+                 
+                 * Jingle Tweaker: I compose music, mostly on a piano, as a hobby. The &apos;Jingle 
+                 Tweaker&apos; is a bit of an experiment to possibly help with composing. The idea 
+                 was  that it could inspire slight tweaks in melody, rhythm, and (for later 
+                 extension) chord.
+
+                 * Writing Assessment Supporter: As a language teacher and a language examiner, I am
+                 familiar with the challenges involved in assessing writing tasks. From the partially 
+                 subjective nature of such assessment, to the detailed analysis of disparate 
+                 categories such as lexis, grammar, coherence and cohesion, and task relevance, it 
+                 would be great to have support. I have also seen increasing attempts to replace 
+                 assessment with AI tools. But, what if it human assessor and AI cooperate? This 
+                 is the next tool I plan to add (App 4).
+                 
+                 * Groupifier: As trainer, I frequently want to assign students and trainees to pairs 
+                 or small groups, for discussion and collaborative problem-solving, for example. But, 
+                 I'd like to maximise the variety of different partners each trainee collaborates with
+                 across a few tasks/re-groupings. The &apos;groupifier&apos; will organise pairs or groups
+                 arbitrarily for one round. For consecutive rounds, however, it will re-organise them
+                 in a way that restricts repeat partners and maximises new partner combinations. 
+                 I have a brute-force version that does the basic job, but want to try a more advanced
+                 version as a future tool I plan to add (App 5).
+              </p>
             </section>
 
             <section id="projects" className="projects content-section">
               <div className="section-heading">
-                <p className="eyebrow">Selected work</p>
-                <h2>Projects</h2>
-                <p>Choose a project to explore what I&apos;ve been working on.</p>
+                <h2>Selected Projects</h2>
+                <p>Choose a project from the options on the left to explore these select projects.</p>
               </div>
 
               <div className="projects-layout">
@@ -406,14 +458,6 @@ function DisplayPortfolioHomepage() {
                   </section>
                 </article>
               </div>
-            </section>
-
-            <section id="testimonials" className="testimonials content-section">
-              <h2>Testimonials</h2>
-              <p>
-                &quot;Positive quote from an ECU project team member&quot; -
-                Team Member Name
-              </p>
             </section>
           </>
         ) : activePage === 'blog' ? (
