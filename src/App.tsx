@@ -64,7 +64,7 @@ function ProjectMediaViewer({ media }: { media: ProjectMedia[] }) {
   if (media.length === 0) {
     return (
       <p className="media-empty">
-        Project images, video, or documents will appear here when available.
+        Project media will be added here when available.
       </p>
     );
   }
@@ -105,65 +105,86 @@ interface Project {
   title: string;
   description: string;
   details: string;
+  status: 'Pending';
   links: ProjectLink[];
   media: ProjectMedia[];
 }
 
 const projects: Project[] = [
   {
-    id: 'reduce-learning',
-    title: 'Reduce Learning',
+    id: 'tax-return-estimator',
+    title: 'Tax Return Estimator',
     description:
-      "An e-learning platform centred on learner-task interaction and inspired by Petty's EDUCARE mnemonic.",
+      'Distributed tax-return estimator with local and Azure-hosted database versions.',
     details:
-      'Reduce Learning explores how clear, focused learning tasks can help learners engage with new material. Its design draws on the EDUCARE mnemonic and experience in language teaching, assessment, and teacher training.',
+      'A multi-tier distributed system using RESTful APIs and Remote Method Invocation. It has two versions: one with a locally hosted SQLite database and another with an Azure cloud-hosted MySQL database. Built with Python, Flask, and Pyro5, with version control using Git.',
+    status: 'Pending',
     links: [],
     media: [],
   },
   {
-    id: 'jingle-tweaker',
-    title: 'Jingle Tweaker',
+    id: 'invoice-system',
+    title: 'Invoice System',
     description:
-      'A music composition tool that creates variations on a riff by tweaking its melody, rhythm, or chords.',
+      'Full-stack SaaS application for staff and administrator invoice management.',
     details:
-      'Jingle Tweaker is a creative tool for exploring small musical changes. Starting with a short riff or jingle, users can experiment with variations to its melody, rhythm, and chords.',
-    links: [],
-    media: [
-      {
-        type: 'image',
-        src: '/media/projects/jingle-tweaker/JingleTweakerMock.jpg',
-        title: 'Jingle Tweaker mock screenshot',
-        alt: 'Mock screenshot of the Jingle Tweaker project',
-      },
-    ],
-  },
-  {
-    id: 'strictly-better',
-    title: 'Strictly Better',
-    description:
-      'A collectible card game manager for grouping and ranking cards with similar effects.',
-    details:
-      'Strictly Better helps players compare cards with related effects, organise them into meaningful groups, and rank the options within each group.',
+      'A full-stack SaaS application for managing staff and administrator access to invoices. Built with ASP.NET Web Forms, C#, HTML, CSS, XML, and SQL Server Express.',
+    status: 'Pending',
     links: [],
     media: [],
   },
   {
-    id: 'group-us-uniquely',
-    title: 'Group-Us-Uniquely',
+    id: 'responsive-cellular-automata',
+    title: 'Responsive Cellular Automata Mobile Application',
     description:
-      'A teaching tool for creating class groups over several rounds without repeating partners.',
+      'Cellular automata simulator designed for mobile screens of varying sizes.',
     details:
-      'Group-Us-Uniquely supports teachers who need to organise a class into groups across multiple rounds. It aims to avoid pairing the same learners together more than once.',
+      'A cellular automata simulator for mobile devices with varying screen sizes. Built in Lua with Solar2D using an iterative approach, with manual and automated LunaTest suites for each iteration.',
+    status: 'Pending',
     links: [],
     media: [],
   },
   {
-    id: 'writing-assessment-supporter',
-    title: 'Writing Assessment Supporter',
+    id: 'dictionary-word-game',
+    title: 'Dictionary and Word Game Application',
     description:
-      'A text analyser that highlights key features to support written English exam assessment.',
+      'Dictionary management and word tools with multiple built-in games.',
     details:
-      'Writing Assessment Supporter analyses a piece of text and highlights features that can help assess written English exam responses. It is intended as a support for assessment, not a replacement for teacher judgement.',
+      'A C++ application with dictionary management, word management, and multiple built-in word games. A binary search tree supports efficient word lookups. The procedural version provides dictionary tools; the object-oriented version adds the word games.',
+    status: 'Pending',
+    links: [],
+    media: [],
+  },
+  {
+    id: 'tumour-classification',
+    title: 'Tumour Classification Solution',
+    description:
+      'Machine-learning tumour classifier combining CNN feature extraction and state-vector classification.',
+    details:
+      'A machine-learning tumour classification system that combines a convolutional neural network for feature extraction with a state-vector machine algorithm for classification.',
+    status: 'Pending',
+    links: [],
+    media: [],
+  },
+  {
+    id: 'meeting-scheduler-test-suite',
+    title: 'Meeting Scheduler Test Suite',
+    description:
+      'Comprehensive white-box and black-box tests for a meeting management application.',
+    details:
+      'A comprehensive suite of white-box and black-box tests for a meeting scheduling and management application. It applies boundary value analysis, equivalence partitioning, and object-oriented tests using mocks and stubs with PyTest. Version control and team collaboration use Git and GitHub.',
+    status: 'Pending',
+    links: [],
+    media: [],
+  },
+  {
+    id: 'systems-architecture-designs',
+    title: 'Systems and Architecture Designs (Various)',
+    description:
+      'Analysis, design, and architecture trade-offs across four large-scale systems.',
+    details:
+      'Analysis and design for large-scale smart water management, bushfire response, and athletics club membership and event registration systems, plus architectural trade-off decisions and design for a cryptocurrency fraud detection system. Example deliverables include SRS documentation, UML diagrams, data dictionaries, wireframes, and Attribute-Driven Design iteration artefacts.',
+    status: 'Pending',
     links: [],
     media: [],
   },
@@ -370,31 +391,26 @@ function DisplayPortfolioHomepage() {
 
             <section className="about-projects content-section">
               <h2>About My Projects</h2>
-              <p className="about-projects-intro">
-                The projects in this portfolio fall into two groups:
+              <p className="about-projects-copy">
+                <strong>Personal projects:</strong> The apps linked in the menu
+                bar above are mostly passion projects, connected to my hobbies,
+                previous career, or recent job-seeking experiences.
               </p>
-              <ul className="about-projects-list">
-                <li>
-                  <strong>Selected projects:</strong> The projects below come
-                  from my computer science degree and demonstrate practical,
-                  (mock) user-focused business contexts used in course
-                  assessments. I have not included examples of systems analysis
-                  and design documentation, architectural design, or test
-                  development projects. I&apos;m happy to share examples on
-                  request.
-                </li>
-                <li>
-                  <strong>Personal projects:</strong> The apps linked in the
-                  menu bar above are mostly passion projects, connected to my
-                  hobbies, previous career, or recent job-seeking experiences.
-                </li>
-              </ul>
+              <p className="about-projects-copy">
+                <strong>Selected projects:</strong> The projects below come
+                from my computer science degree and demonstrate practical,
+                (mock) user-focused business contexts used in course
+                assessments. I have not included examples of systems analysis
+                and design documentation, architectural design, or test
+                development projects. I&apos;m happy to share examples on
+                request.
+              </p>
             </section>
 
             <section id="projects" className="projects content-section">
               <div className="section-heading">
                 <h2>Selected Projects</h2>
-                <p>Choose a project from the options on the left to explore these select projects.</p>
+                <p>Choose a project from the options to explore.</p>
               </div>
 
               <div className="projects-layout">
@@ -408,7 +424,10 @@ function DisplayPortfolioHomepage() {
                       onClick={() => setSelectedProjectId(project.id)}
                     >
                       <span className="project-option-title">
-                        {project.title}
+                        <span>{project.title}</span>
+                        <span className="project-option-status">
+                          {project.status}
+                        </span>
                       </span>
                       <span className="project-option-description">
                         {project.description}
@@ -419,7 +438,9 @@ function DisplayPortfolioHomepage() {
 
                 <article className="project-details" aria-live="polite">
                   <header className="project-detail-heading">
-                    <p className="eyebrow">Project overview</p>
+                    <p className="eyebrow">
+                      {selectedProject.status} · Project overview
+                    </p>
                     <h3>{selectedProject.title}</h3>
                   </header>
 
@@ -446,8 +467,7 @@ function DisplayPortfolioHomepage() {
                       </ul>
                     ) : (
                       <p className="section-placeholder">
-                        Add links here for a GitHub repository, Vercel live
-                        demo, or design and test report PDFs.
+                        Project links will be added here when available.
                       </p>
                     )}
                   </section>

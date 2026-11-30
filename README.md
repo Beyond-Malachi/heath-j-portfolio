@@ -136,6 +136,5 @@ media: [
 
 Use the YouTube video ID (the value after `v=` in a standard YouTube URL) for
 unlisted demo videos. For GitHub repositories, Vercel live demos, and PDF
-reports, add entries to that project's `links` array. The Jingle Tweaker mock
-screenshot is already configured at
-`/media/projects/jingle-tweaker/JingleTweakerMock.jpg`.
+reports, add entries to that project's `links` array. The selected projects
+currently have no links or media, so the page displays placeholders for them.

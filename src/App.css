@@ -237,31 +237,28 @@
   font-size: 2rem;
 }
 
-.about-projects-intro {
-  margin: 0 0 16px;
-  color: var(--font-tertiary-color);
+.about-projects.content-section {
+  width: min(100%, 850px);
+  padding-top: 20px;
+  padding-bottom: 18px;
+}
+
+.about-projects > h2 {
   text-align: center;
 }
 
-.about-projects-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.about-projects-copy {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  text-align: center;
 }
 
-.about-projects-list li {
-  padding: 18px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--surface-color);
-  box-shadow: 0 5px 16px var(--shadow-color);
-  line-height: 1.6;
+.about-projects-copy:last-child {
+  margin-bottom: 0;
 }
 
-.about-projects-list strong {
+.about-projects-copy strong {
   color: var(--font-secondary-color);
 }
 
@@ -337,10 +334,30 @@
 }
 
 .project-option-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 5px;
   color: var(--font-secondary-color);
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+.project-option-title > span:first-child {
+  min-width: 0;
+}
+
+.project-option-status {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--font-tertiary-color);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .project-option-description {
@@ -486,10 +503,6 @@
   }
 
   .projects-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .about-projects-list {
     grid-template-columns: 1fr;
   }
 
