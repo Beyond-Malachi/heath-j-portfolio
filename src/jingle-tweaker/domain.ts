@@ -8,8 +8,15 @@ export const noteDurations = [
   { label: 'Quarter', ticks: 8 },
   { label: 'Eighth', ticks: 4 },
   { label: 'Sixteenth', ticks: 2 },
-  { label: 'Thirty-second', ticks: 1 },
 ] as const;
+
+export const rhythmDurationChoices = {
+  whole: [32, 48, 56],
+  half: [16, 24, 28],
+  quarter: [8, 12],
+  eighth: [4, 6],
+  sixteenth: [2],
+} as const;
 
 export interface MusicalNote {
   id: string;
@@ -23,6 +30,7 @@ export type VariationKind = 'melody' | 'rhythm';
 export interface MelodyVariation {
   notes: MusicalNote[];
   kind: VariationKind;
+  number: number;
 }
 
 const scalePitches = [60, 62, 64, 65, 67, 69, 71, 72, 74];
@@ -82,6 +90,14 @@ function chooseDistinctIndices(
   return indices.slice(0, count);
 }
 
+export function formatVariantNumber(number: number): string {
+  return `Variant ${String(number).padStart(3, '0')}`;
+}
+
+export function getNextVariantNumber(number: number): number {
+  return number >= 999 ? 1 : number + 1;
+}
+
 export function tweakMelody(
   notes: MusicalNote[],
   random = Math.random,
@@ -110,93 +126,99 @@ export function tweakMelody(
   return changedNotes;
 }
 
-function getEligibleRhythmPairStarts(notes: MusicalNote[]): number[] {
+const allowedRhythmDurations = new Set<number>(
+  Object.values(rhythmDurationChoices).flat(),
+);
+
+function getPairDurationAlternatives(
+  firstTicks: number,
+  secondTicks: number,
+): Array<{ first: number; second: number }> {
+  const pairTotal = firstTicks + secondTicks;
+  const alternatives: Array<{ first: number; second: number }> = [];
+  for (const nextFirst of allowedRhythmDurations) {
+    const nextSecond = pairTotal - nextFirst;
+    if (
+      allowedRhythmDurations.has(nextSecond) &&
+      nextFirst !== firstTicks &&
+      nextSecond !== secondTicks
+    ) {
+      alternatives.push({ first: nextFirst, second: nextSecond });
+    }
+  }
+  return alternatives;
+}
+
+function getNoteStartBars(notes: MusicalNote[]): number[] {
+  let cursor = 0;
+  return notes.map((note) => {
+    const bar = Math.floor(cursor / TICKS_PER_BAR);
+    cursor += note.durationTicks;
+    return bar;
+  });
+}
+
+function getEligibleRhythmPairStarts(
+  notes: MusicalNote[],
+  bar: number,
+): number[] {
+  const noteStartBars = getNoteStartBars(notes);
   return Array.from({ length: Math.max(notes.length - 1, 0) }, (_, index) =>
-    notes[index].durationTicks > 1 || notes[index + 1].durationTicks > 1
+    noteStartBars[index] === bar &&
+    noteStartBars[index + 1] === bar &&
+    getPairDurationAlternatives(
+      notes[index].durationTicks,
+      notes[index + 1].durationTicks,
+    ).length > 0
       ? index
       : -1,
   ).filter((index) => index >= 0);
 }
 
-function getMaximumDisjointPairCount(pairStarts: number[]): number {
-  let count = 0;
-  let lastPairEnd = -2;
-  for (const start of pairStarts) {
-    if (start > lastPairEnd) {
-      count += 1;
-      lastPairEnd = start + 1;
-    }
-  }
-  return count;
+type RhythmFramePairs = Array<{ bar: number; pairStarts: number[] }>;
+
+const rhythmBarPatterns = [
+  [0, 2],
+  [1, 3],
+] as const;
+
+function getAvailableRhythmPatterns(notes: MusicalNote[]): RhythmFramePairs[] {
+  return rhythmBarPatterns
+    .map((bars) =>
+      bars.map((bar) => ({
+        bar,
+        pairStarts: getEligibleRhythmPairStarts(notes, bar),
+      })),
+    )
+    .filter((frames) => frames.some((frame) => frame.pairStarts.length > 0));
 }
 
 export function canTweakRhythm(notes: MusicalNote[]): boolean {
-  return getMaximumDisjointPairCount(getEligibleRhythmPairStarts(notes)) > 0;
-}
-
-function chooseRhythmPairs(
-  eligibleStarts: number[],
-  count: number,
-  random: () => number,
-): number[] {
-  const availableStarts = [...eligibleStarts];
-  const selectedStarts: number[] = [];
-
-  while (selectedStarts.length < count && availableStarts.length > 0) {
-    const choiceIndex = Math.floor(random() * availableStarts.length);
-    const start = availableStarts[choiceIndex];
-    selectedStarts.push(start);
-    for (let index = availableStarts.length - 1; index >= 0; index -= 1) {
-      if (Math.abs(availableStarts[index] - start) <= 1) {
-        availableStarts.splice(index, 1);
-      }
-    }
-  }
-
-  return selectedStarts;
+  return getAvailableRhythmPatterns(notes).length > 0;
 }
 
 export function tweakRhythm(
   notes: MusicalNote[],
   random = Math.random,
 ): MusicalNote[] {
-  const eligibleStarts = getEligibleRhythmPairStarts(notes);
-  const maxPairs = Math.min(
-    4,
-    getMaximumDisjointPairCount(eligibleStarts),
-  );
-  if (maxPairs === 0) return notes;
-
-  const pairCount = 1 + Math.floor(random() * maxPairs);
-  const pairStarts = chooseRhythmPairs(eligibleStarts, pairCount, random);
+  const availablePatterns = getAvailableRhythmPatterns(notes);
+  if (availablePatterns.length === 0) return notes;
   const changedNotes = notes.map((note) => ({ ...note }));
-  const adjustmentValues = [16, 8, 4, 2, 1];
+  const pattern =
+    availablePatterns[Math.floor(random() * availablePatterns.length)];
 
-  for (const start of pairStarts) {
+  for (const { pairStarts } of pattern) {
+    if (pairStarts.length === 0) continue;
+    const start = pairStarts[Math.floor(random() * pairStarts.length)];
     const first = changedNotes[start];
     const second = changedNotes[start + 1];
-    const canFirstGain = second.durationTicks > 1;
-    const canSecondGain = first.durationTicks > 1;
-    if (!canFirstGain && !canSecondGain) continue;
-    const firstGains =
-      canFirstGain && canSecondGain
-        ? random() < 0.5
-        : canFirstGain;
-    const donor = firstGains ? second : first;
-    const possibleAdjustments = adjustmentValues.filter(
-      (ticks) => ticks < donor.durationTicks,
+    const alternatives = getPairDurationAlternatives(
+      first.durationTicks,
+      second.durationTicks,
     );
-    if (possibleAdjustments.length === 0) continue;
-
-    const adjustment =
-      possibleAdjustments[Math.floor(random() * possibleAdjustments.length)];
-    if (firstGains) {
-      first.durationTicks += adjustment;
-      second.durationTicks -= adjustment;
-    } else {
-      first.durationTicks -= adjustment;
-      second.durationTicks += adjustment;
-    }
+    const alternative = alternatives[Math.floor(random() * alternatives.length)];
+    first.durationTicks = alternative.first;
+    second.durationTicks = alternative.second;
   }
 
   return changedNotes;

@@ -4,6 +4,8 @@ import {
   MAX_MELODY_TICKS,
   canTweakRhythm,
   createDefaultMelody,
+  formatVariantNumber,
+  getNextVariantNumber,
   getNoteName,
   noteDurations,
   tweakMelody,
@@ -30,7 +32,7 @@ function VariationToolbox({
       <h2 id="variation-tools-heading">Variations</h2>
       <p>
         Each tweak starts from the most recent version. Your original stays
-        untouched, and the three variation slots cycle as you keep exploring.
+        untouched, and the three newest variants stay visible.
       </p>
       <div className="jingle-tool-buttons">
         <button
@@ -47,7 +49,9 @@ function VariationToolbox({
           disabled={!canTweakRhythm(notes)}
         >
           <span>Tweak rhythm</span>
-          <small>Redistribute duration across neighboring note pairs</small>
+          <small>
+            Change one note pair in bars 1 and 3, or bars 2 and 4
+          </small>
         </button>
       </div>
       <p className="jingle-slot-status" aria-live="polite">
@@ -126,7 +130,7 @@ function NoteEditor({
           <h2>Note editor</h2>
         </div>
         <span>
-          {usedTicks}/{MAX_MELODY_TICKS} thirty-second-note units
+          {Number((usedTicks / 8).toFixed(2))}/{MAX_MELODY_TICKS / 8} beats used
         </span>
       </div>
       <div className="jingle-editor-fields">
@@ -206,7 +210,7 @@ export default function JingleTweakerApp() {
   const [original, setOriginal] = useState(createDefaultMelody);
   const [latestNotes, setLatestNotes] = useState(original);
   const [variations, setVariations] = useState<MelodyVariation[]>([]);
-  const [nextVariationSlot, setNextVariationSlot] = useState(0);
+  const [nextVariantNumber, setNextVariantNumber] = useState(1);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nextNoteId, setNextNoteId] = useState(original.length + 1);
 
@@ -214,21 +218,19 @@ export default function JingleTweakerApp() {
     setOriginal(notes);
     setLatestNotes(notes);
     setVariations([]);
-    setNextVariationSlot(0);
   }
 
   function handleTweak(kind: VariationKind) {
     const nextNotes =
       kind === 'melody' ? tweakMelody(latestNotes) : tweakRhythm(latestNotes);
-    const nextVariation = { notes: nextNotes, kind };
-    setVariations((current) => {
-      if (current.length < 3) return [...current, nextVariation];
-      return current.map((variation, index) =>
-        index === nextVariationSlot ? nextVariation : variation,
-      );
-    });
+    const nextVariation = {
+      notes: nextNotes,
+      kind,
+      number: nextVariantNumber,
+    };
+    setVariations((current) => [nextVariation, ...current].slice(0, 3));
     setLatestNotes(nextNotes);
-    setNextVariationSlot((slot) => (slot + 1) % 3);
+    setNextVariantNumber(getNextVariantNumber);
     setSelectedNoteId(null);
   }
 
@@ -285,9 +287,10 @@ export default function JingleTweakerApp() {
   const tracks = [
     { title: 'Original melody', notes: original, kind: undefined },
     ...variations.map((variation, index) => ({
-      title: `Variation ${index + 1}`,
+      title: formatVariantNumber(variation.number),
       notes: variation.notes,
       kind: variation.kind,
+      key: `variant-${variation.number}-${index}`,
     })),
   ];
 
@@ -305,7 +308,10 @@ export default function JingleTweakerApp() {
       <div className="jingle-workspace">
         <div className="jingle-score-column">
           {tracks.map((track, index) => (
-            <section className="jingle-track-card" key={track.title}>
+            <section
+              className="jingle-track-card"
+              key={'key' in track ? track.key : track.title}
+            >
               <div className="jingle-track-heading">
                 <div>
                   {index === 0 ? (

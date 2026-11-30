@@ -35,9 +35,10 @@ portfolio.
 Jingle Tweaker is an in-session melody sketchpad under
 `src/jingle-tweaker/`. It starts with a generated four-bar treble-clef melody,
 supports manual note entry and ties, plays melodies with browser audio, and
-creates up to three cycling melody or rhythm variations. Its score and
-variations are held in React memory and are cleared when the page is refreshed
-or left. Chord suggestions and export options are planned for later versions.
+keeps the three newest melody or rhythm variants, with the newest shown first.
+Variant labels count from 001 through 999 before wrapping. Its score and
+variants are held in React memory and are cleared when the page is refreshed or
+left. Chord suggestions and export options are planned for later versions.
 
 ### OpenAI roleplay integration
 

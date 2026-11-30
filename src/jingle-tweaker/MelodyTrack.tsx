@@ -15,7 +15,7 @@ const SCORE_WIDTH = BAR_WIDTH * BAR_COUNT;
 const STAFF_TOP = 60;
 const STAFF_BOTTOM = 100;
 const STAFF_LINE_GAP = 10;
-const NOTE_VALUES = [32, 16, 8, 4, 2, 1];
+const NOTE_VALUES = [32, 16, 8, 4, 2];
 const NATURAL_PITCH_CLASSES = [0, 2, 4, 5, 7, 9, 11];
 
 interface PlacedGlyph {
@@ -333,7 +333,7 @@ export function MelodyTrack({
             const durationLabel =
               noteDurations.find(
                 (duration) => duration.ticks === glyph.durationTicks,
-              )?.label ?? `${glyph.durationTicks} thirty-second-note units`;
+              )?.label ?? 'custom tied duration';
             const tied = continuesSameNote || continuesTie;
 
             return (
