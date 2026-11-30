@@ -9,7 +9,7 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
-  --page-bg: #f7f8f5;
+  --page-bg: #eef0ed;
   --surface: #fff;
   --surface-raised: rgba(255, 255, 255, .82);
   --surface-subtle: rgba(255, 255, 255, .62);
@@ -73,7 +73,7 @@
 
 .number-puzzle-app[data-theme='dark'] {
   color-scheme: dark;
-  --page-bg: #141a16;
+  --page-bg: #111612;
   --surface: #1b231e;
   --surface-raised: rgba(28, 37, 31, .94);
   --surface-subtle: rgba(30, 40, 33, .78);

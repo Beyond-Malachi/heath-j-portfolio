@@ -4,7 +4,7 @@
   --ss-faint: #998b7e;
   --ss-line: #e3d6c6;
   --ss-line-soft: #eee5d9;
-  --ss-canvas: #f3ecdf;
+  --ss-canvas: #e8e1d6;
   --ss-paper: #fffaf1;
   --ss-paper-soft: #f9f1e5;
   --ss-forest: #543c31;
@@ -16,9 +16,9 @@
   --ss-success: #67724f;
   --ss-danger: #a35440;
   --ss-shadow: 0 12px 32px rgb(65 43 31 / 8%);
-  min-height: calc(100vh - 66px);
-  margin: 0 -24px -48px;
-  padding: 0 24px 22px;
+  min-height: calc(100vh - 220px);
+  margin: 0;
+  padding: 0 0 22px;
   background:
     radial-gradient(ellipse at 86% 0%, rgb(231 207 182 / 52%), transparent 29rem),
     var(--ss-canvas);
@@ -2010,9 +2010,9 @@
 
 @media (max-width: 700px) {
   .sector-sim-app {
-    margin: 0 -16px -32px;
-    padding-right: 16px;
-    padding-left: 16px;
+    margin: 0;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .ss-topbar {
@@ -2337,6 +2337,50 @@
   background:
     radial-gradient(ellipse at 86% 0%, rgb(230 204 178 / 48%), transparent 29rem),
     var(--ss-canvas);
+}
+
+.sector-sim-app.app-placeholder {
+  display: grid;
+  min-height: 360px;
+  place-items: center;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.app-placeholder-content {
+  max-width: 620px;
+}
+
+.app-placeholder-content .ss-placeholder-eyebrow {
+  margin-bottom: 8px;
+  color: #a17b5d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app-placeholder-content h1 {
+  margin-bottom: 14px;
+  color: var(--ss-ink);
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.app-placeholder-content .ss-placeholder-status {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  background: var(--ss-paper);
+  color: var(--ss-forest);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.app-placeholder-content > p:last-child {
+  margin-bottom: 0;
+  color: var(--ss-muted);
 }
 
 .ss-navigation button:hover,

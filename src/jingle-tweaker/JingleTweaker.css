@@ -1,6 +1,38 @@
 .jingle-app {
+  --bg-color: #eef0ed;
+  --trim-color: #a9c1b0;
+  --shadow-color: rgb(47 114 92 / 16%);
+  --font-main-color: #202523;
+  --font-secondary-color: #2f725c;
+  --font-tertiary-color: #66776d;
+  --font-highlight-color: #2f725c;
+  --font-light-on-dark-color: #fff;
+  --surface-color: #f8faf8;
+  --border-color: rgb(42 75 54 / 18%);
+  width: 100%;
   max-width: 1440px;
-  margin-top: 20px;
+  margin: 0;
+  padding: clamp(18px, 2vw, 30px);
+  background: var(--bg-color);
+}
+
+.jingle-app[data-theme='dark'] {
+  --bg-color: #111612;
+  --trim-color: #405b48;
+  --shadow-color: rgb(0 0 0 / 35%);
+  --font-main-color: #e4ede7;
+  --font-secondary-color: #b8d5c1;
+  --font-tertiary-color: #aab6ad;
+  --font-highlight-color: #2f725c;
+  --font-light-on-dark-color: #f8fafc;
+  --surface-color: #1b231e;
+  --border-color: rgb(203 213 225 / 24%);
+}
+
+.jingle-app.content-section {
+  width: 100%;
+  margin: 0;
+  padding: clamp(18px, 2vw, 30px);
 }
 
 .jingle-heading {

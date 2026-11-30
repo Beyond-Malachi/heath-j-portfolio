@@ -4,10 +4,11 @@ A React and TypeScript portfolio site built with Vite.
 
 ## Pages
 
-The top navigation links to hash-addressable pages for Home, Blog, Number
-Puzzle, Sector Sim Studio, Jingle Tweaker, App 4, and App 5. The same
-navigation and Return to Top link are available on every page. Blog, App 4,
-and App 5 are under development.
+The top navigation links to hash-addressable pages for Home, Number Puzzle,
+Jingle Tweaker, Sector Sim Studio, App 4, and App 5. The same navigation and
+Return to Top link are available on every page. Each app page has a portfolio-
+themed introduction above its framed app area. App 4 and App 5 are reserved for
+future teaching-oriented tools.
 
 The Number Puzzle page embeds the Psychometric Pattern Pilot app. It includes
 five difficulty levels, hints and answer explanations, an on-screen calculator,
@@ -41,7 +42,8 @@ bars 2 and 4, using bounded tied durations. The three newest melody or rhythm
 variants appear newest first; labels count from 001 through 999 before
 wrapping. Scores and variants are held in React memory and cleared when the
 page is refreshed or left. Chord suggestions and export options are planned
-for later versions.
+for later versions. Jingle Tweaker uses the same green visual theme as Number
+Puzzle; App 4 and App 5 use the warm visual theme of Sector Sim Studio.
 
 ### OpenAI roleplay integration
 

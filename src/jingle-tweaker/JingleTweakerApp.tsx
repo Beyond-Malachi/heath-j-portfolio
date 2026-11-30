@@ -253,7 +253,11 @@ function NoteEditor({
   );
 }
 
-export default function JingleTweakerApp() {
+export default function JingleTweakerApp({
+  theme,
+}: {
+  theme: 'light' | 'dark';
+}) {
   const [original, setOriginal] = useState(createDefaultMelody);
   const [latestNotes, setLatestNotes] = useState(original);
   const [variations, setVariations] = useState<MelodyVariation[]>([]);
@@ -344,7 +348,7 @@ export default function JingleTweakerApp() {
   ];
 
   return (
-    <section className="jingle-app content-section">
+    <section className="jingle-app content-section" data-theme={theme}>
       <header className="jingle-heading">
         <p className="jingle-eyebrow">A small music sketchbook</p>
         <h1>Jingle Tweaker</h1>

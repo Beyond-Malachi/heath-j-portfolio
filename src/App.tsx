@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import NumberPuzzleApp from './number-puzzle/NumberPuzzleApp';
 import SectorSimStudioApp from './sector-sim-studio/SectorSimStudioApp';
 import JingleTweakerApp from './jingle-tweaker/JingleTweakerApp';
@@ -170,25 +171,57 @@ const projects: Project[] = [
 
 type PageId =
   | 'home'
-  | 'blog'
   | 'number-puzzle'
   | 'app-2'
   | 'jingle-tweaker'
   | 'app-4'
   | 'app-5';
 type Theme = 'light' | 'dark';
+type AppTheme = 'number-puzzle' | 'sector-sim';
 
 const themeStorageKey = 'portfolio-theme';
 
 const pages: { id: PageId; label: string }[] = [
   { id: 'home', label: 'Home' },
-  { id: 'blog', label: 'Blog' },
   { id: 'number-puzzle', label: 'Number Puzzle' },
-  { id: 'app-2', label: 'Sector Sim Studio' },
   { id: 'jingle-tweaker', label: 'Jingle Tweaker' },
+  { id: 'app-2', label: 'Sector Sim Studio' },
   { id: 'app-4', label: 'App 4' },
   { id: 'app-5', label: 'App 5' },
 ];
+
+const appIntroductions: Record<Exclude<PageId, 'home'>, string> = {
+  'number-puzzle':
+    'Psychometric Pattern Pilot is a number-sequence puzzle inspired by a psychometric test used in a forward-deployed software engineering role. I wanted focused practice after realizing I was out of practice and could not find a tool that matched the kind of challenge I needed.',
+  'jingle-tweaker':
+    'I compose music, mostly on piano, as a hobby. Jingle Tweaker is an experiment in supporting that process by inspiring small changes to melody and rhythm, with chord variations planned for a future extension.',
+  'app-2':
+    'As an English language teacher, I wanted learners to practise communicating with an AI partner in low-anxiety, context-specific scenarios. The same role-play approach could support vocational training, such as nurse-and-patient or barista-and-customer practice, and help computer science students practise stakeholder engagement and requirements gathering.',
+  'app-4':
+    'Writing Assessment Supporter: As a language teacher and examiner, I know how challenging writing assessment can be. It involves nuanced judgments across lexis, grammar, coherence and cohesion, and task relevance. Rather than replace human assessment with AI, this project explores how an AI tool might support a human assessor.',
+  'app-5':
+    'Groupifier: As a trainer, I often organise learners into pairs or small groups for discussion and collaborative problem-solving. This future tool will arrange groups across several rounds to reduce repeated partners and maximise new combinations.',
+};
+
+function EmbeddedAppPage({
+  appTheme,
+  children,
+  description,
+}: {
+  appTheme: AppTheme;
+  children: ReactNode;
+  description: string;
+}) {
+  return (
+    <section className="portfolio-app-page">
+      <div className="app-introduction">
+        <p className="eyebrow">About this app</p>
+        <p>{description}</p>
+      </div>
+      <div className={`app-frame app-frame--${appTheme}`}>{children}</div>
+    </section>
+  );
+}
 
 function getSavedTheme(): Theme {
   try {
@@ -335,60 +368,27 @@ function DisplayPortfolioHomepage() {
               </p>
             </section>
 
-            <section id="about-me" className="about-me content-section">
+            <section className="about-projects content-section">
               <h2>About My Projects</h2>
-              <p>
-                Below, I&apos;ve selected a handful of projects to demonstrate the practical,  
-                (mock) user-focused, business contexts frequently used in my CS degree 
-                course assessment tasks. I have not included examples of systems analysis
-                and design documentation, architectural design, or test development projects.
-                I&apos;m happy to share examples on request.
-
-                You can also explore a few of my personal projects which are built into 
-                this portfolio, by following the menu links at the top. These are mostly
-                passion projects with a connection to my hobbies, previous career, or recent
-                job seeking experiences:
-                 
-                 * Number Puzzle: A guess the next number in the sequence puzzle, inspired 
-                 by a psychometric test that was part of a forward deployed software engineer.
-                 I was out of practice with that type of thinking and couldn&apos;t find a
-                 suitable app to get exactly the kind of practice I wanted. The &apos;Psychometric
-                 Pattern Pilot&apos; is a prototype for solving that need.
-                 
-                 * Sector Sim Studio: An LLM-enabled role-play simulator intended for 
-                 educational purposes. As an English language teacher, I had long wished students 
-                 could practice communicating with the low-anxiety safety of an AI partner in 
-                 specific contexts. I saw a similar need in vocational training courses (for 
-                 conventional contexts involving nurse and patient, barista and customer, baker 
-                 and health inspector, and more). And, as a computer science student, I wished 
-                 systems analysis tasks helped more with stakeholder engagement and requirements 
-                 gathering skills. This is I was out of practice with that type of thinking and 
-                 couldn&apos;t find a suitable app to get exactly the kind of practice I wanted. 
-                 The &apos;Psychometric Pattern Pilot&apos; is a demo version of a configurable 
-                 solution that could be used across such contexts.
-                 
-                 * Jingle Tweaker: I compose music, mostly on a piano, as a hobby. The &apos;Jingle 
-                 Tweaker&apos; is a bit of an experiment to possibly help with composing. The idea 
-                 was  that it could inspire slight tweaks in melody, rhythm, and (for later 
-                 extension) chord.
-
-                 * Writing Assessment Supporter: As a language teacher and a language examiner, I am
-                 familiar with the challenges involved in assessing writing tasks. From the partially 
-                 subjective nature of such assessment, to the detailed analysis of disparate 
-                 categories such as lexis, grammar, coherence and cohesion, and task relevance, it 
-                 would be great to have support. I have also seen increasing attempts to replace 
-                 assessment with AI tools. But, what if it human assessor and AI cooperate? This 
-                 is the next tool I plan to add (App 4).
-                 
-                 * Groupifier: As trainer, I frequently want to assign students and trainees to pairs 
-                 or small groups, for discussion and collaborative problem-solving, for example. But, 
-                 I'd like to maximise the variety of different partners each trainee collaborates with
-                 across a few tasks/re-groupings. The &apos;groupifier&apos; will organise pairs or groups
-                 arbitrarily for one round. For consecutive rounds, however, it will re-organise them
-                 in a way that restricts repeat partners and maximises new partner combinations. 
-                 I have a brute-force version that does the basic job, but want to try a more advanced
-                 version as a future tool I plan to add (App 5).
+              <p className="about-projects-intro">
+                The projects in this portfolio fall into two groups:
               </p>
+              <ul className="about-projects-list">
+                <li>
+                  <strong>Selected projects:</strong> The projects below come
+                  from my computer science degree and demonstrate practical,
+                  (mock) user-focused business contexts used in course
+                  assessments. I have not included examples of systems analysis
+                  and design documentation, architectural design, or test
+                  development projects. I&apos;m happy to share examples on
+                  request.
+                </li>
+                <li>
+                  <strong>Personal projects:</strong> The apps linked in the
+                  menu bar above are mostly passion projects, connected to my
+                  hobbies, previous career, or recent job-seeking experiences.
+                </li>
+              </ul>
             </section>
 
             <section id="projects" className="projects content-section">
@@ -460,28 +460,41 @@ function DisplayPortfolioHomepage() {
               </div>
             </section>
           </>
-        ) : activePage === 'blog' ? (
-          <section className="standalone-page content-section">
-            <p className="eyebrow">Blog</p>
-            <h1>Blogs</h1>
-            <p className="development-status">Under development</p>
-            <p>No target deadline has been set.</p>
-          </section>
         ) : activePage === 'number-puzzle' ? (
-          <NumberPuzzleApp theme={theme} />
-        ) : activePage === 'app-2' ? (
-          <SectorSimStudioApp />
+          <EmbeddedAppPage
+            appTheme="number-puzzle"
+            description={appIntroductions['number-puzzle']}
+          >
+            <NumberPuzzleApp theme={theme} />
+          </EmbeddedAppPage>
         ) : activePage === 'jingle-tweaker' ? (
-          <JingleTweakerApp />
+          <EmbeddedAppPage
+            appTheme="number-puzzle"
+            description={appIntroductions['jingle-tweaker']}
+          >
+            <JingleTweakerApp theme={theme} />
+          </EmbeddedAppPage>
+        ) : activePage === 'app-2' ? (
+          <EmbeddedAppPage
+            appTheme="sector-sim"
+            description={appIntroductions['app-2']}
+          >
+            <SectorSimStudioApp />
+          </EmbeddedAppPage>
         ) : (
-          <section className="standalone-page content-section">
-            <p className="eyebrow">{activePage === 'app-4' ? 'App 4' : 'App 5'}</p>
-            <h1>{activePage === 'app-4' ? 'App 4' : 'App 5'}</h1>
-            <p className="development-status">Pending</p>
-            <p>
-              This page is reserved for a future app.
-            </p>
-          </section>
+          <EmbeddedAppPage
+            appTheme="sector-sim"
+            description={appIntroductions[activePage]}
+          >
+            <div className="sector-sim-app app-placeholder">
+              <div className="app-placeholder-content">
+                <p className="ss-placeholder-eyebrow">Coming soon</p>
+                <h1>{activePage === 'app-4' ? 'App 4' : 'App 5'}</h1>
+                <p className="ss-placeholder-status">In development</p>
+                <p>This page is reserved for a future app.</p>
+              </div>
+            </div>
+          </EmbeddedAppPage>
         )}
       </main>
     </div>
