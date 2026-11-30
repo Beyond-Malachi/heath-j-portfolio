@@ -5,6 +5,7 @@ import OpenAI, {
 } from 'openai';
 import {
   identifyTechnique,
+  type DialogueTurn,
   type ElicitationTechnique,
   type InformationFact,
 } from '../../src/sector-sim-studio/domain.ts';
@@ -53,7 +54,11 @@ Open information is available to the learner; bring it up naturally rather than 
 
 Return only the requested structured response.`;
 
-type ValidatedRequest = RoleplayRequest;
+type ValidatedRequest = Omit<RoleplayRequest, 'dialogue'> & {
+  dialogue: (Pick<DialogueTurn, 'speaker' | 'text'> & {
+    revealedFact: string | undefined;
+  })[];
+};
 
 type RateLimitState = {
   count: number;
@@ -251,7 +256,7 @@ function validateRequest(value: unknown): ValidatedRequest | null {
     revealedIds.push(id);
   }
 
-  const turns: RoleplayRequest['dialogue'] = [];
+  const turns: ValidatedRequest['dialogue'] = [];
   for (const turn of dialogue) {
     if (
       !isRecord(turn) ||
@@ -267,9 +272,8 @@ function validateRequest(value: unknown): ValidatedRequest | null {
     turns.push({
       speaker: turn.speaker,
       text: turn.text,
-      ...(typeof turn.revealedFact === 'string'
-        ? { revealedFact: turn.revealedFact }
-        : {}),
+      revealedFact:
+        typeof turn.revealedFact === 'string' ? turn.revealedFact : undefined,
     });
   }
 
@@ -483,7 +487,7 @@ export function createRoleplayHandler(options: RoleplayHandlerOptions = {}) {
     }
 
     const body = await readJsonBody(request);
-    if (!body.ok) return body.response;
+    if ('response' in body) return body.response;
 
     const input = validateRequest(body.value);
     if (!input) {
