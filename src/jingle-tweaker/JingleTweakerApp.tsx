@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BAR_COUNT,
+  MAX_PITCH_MIDI,
+  MIN_PITCH_MIDI,
   MAX_MELODY_TICKS,
   canTweakRhythm,
   createDefaultMelody,
   formatVariantNumber,
   getNextVariantNumber,
   getNoteName,
+  getPitchBounds,
   noteDurations,
   tweakMelody,
   tweakRhythm,
@@ -14,8 +17,6 @@ import {
 import type { MelodyVariation, MusicalNote, VariationKind } from './domain';
 import { MelodyTrack } from './MelodyTrack';
 import './JingleTweaker.css';
-
-const pitchOptions = Array.from({ length: 37 }, (_, index) => 48 + index);
 
 function VariationToolbox({
   onTweak,
@@ -80,6 +81,33 @@ function NoteEditor({
   onToggleTie: (id: string) => void;
 }) {
   const selectedNote = notes.find((note) => note.id === selectedNoteId);
+  const selectedIndex = selectedNote
+    ? notes.findIndex((note) => note.id === selectedNote.id)
+    : notes.length;
+  const pitchBounds = getPitchBounds(notes, selectedIndex);
+  const appendBounds = getPitchBounds(notes, notes.length);
+  const pitchOptionBounds =
+    selectedNote && selectedIndex === notes.length - 1
+      ? {
+          min: Math.max(pitchBounds.min, appendBounds.min),
+          max: Math.min(pitchBounds.max, appendBounds.max),
+        }
+      : selectedNote
+        ? pitchBounds
+        : appendBounds;
+  const pitchOptions = useMemo(
+    () =>
+      Array.from(
+        {
+          length: Math.max(
+            0,
+            pitchOptionBounds.max - pitchOptionBounds.min + 1,
+          ),
+        },
+        (_, index) => pitchOptionBounds.min + index,
+      ),
+    [pitchOptionBounds.max, pitchOptionBounds.min],
+  );
   const [selectedPitch, setSelectedPitch] = useState(60);
   const [selectedDuration, setSelectedDuration] = useState(8);
   const [message, setMessage] = useState('');
@@ -93,6 +121,15 @@ function NoteEditor({
     );
 
   function addNote() {
+    if (
+      selectedPitch < appendBounds.min ||
+      selectedPitch > appendBounds.max ||
+      selectedPitch < MIN_PITCH_MIDI ||
+      selectedPitch > MAX_PITCH_MIDI
+    ) {
+      setMessage('Choose a pitch within an octave of the last note to add it.');
+      return;
+    }
     if (usedTicks + selectedDuration > MAX_MELODY_TICKS) {
       setMessage('The four-bar score is full. Shorten or clear notes to continue.');
       return;
@@ -103,6 +140,13 @@ function NoteEditor({
 
   function updateSelected() {
     if (!selectedNote) return;
+    if (
+      selectedPitch < pitchBounds.min ||
+      selectedPitch > pitchBounds.max
+    ) {
+      setMessage('Choose a pitch within an octave of the neighboring notes.');
+      return;
+    }
     const otherTicks = usedTicks - selectedNote.durationTicks;
     if (otherTicks + selectedDuration > MAX_MELODY_TICKS) {
       setMessage('That duration would exceed the four-bar score.');
@@ -114,13 +158,16 @@ function NoteEditor({
 
   useEffect(() => {
     if (!selectedNote) {
-      setSelectedPitch(60);
+      const lastPitch = notes[notes.length - 1]?.midi ?? 60;
+      setSelectedPitch((currentPitch) =>
+        pitchOptions.includes(currentPitch) ? currentPitch : lastPitch,
+      );
       setSelectedDuration(8);
       return;
     }
     setSelectedPitch(selectedNote.midi);
     setSelectedDuration(selectedNote.durationTicks);
-  }, [selectedNote]);
+  }, [notes, pitchOptions, selectedNote]);
 
   return (
     <section className="jingle-editor" aria-label="Manual melody editor">
@@ -249,6 +296,8 @@ export default function JingleTweakerApp() {
   function updateNote(id: string, midi: number, durationTicks: number) {
     const noteIndex = original.findIndex((note) => note.id === id);
     if (noteIndex < 0) return;
+    const pitchBounds = getPitchBounds(original, noteIndex);
+    if (midi < pitchBounds.min || midi > pitchBounds.max) return;
     updateOriginal(
       original.map((note, index) => {
         if (index === noteIndex) {
@@ -307,6 +356,14 @@ export default function JingleTweakerApp() {
 
       <div className="jingle-workspace">
         <div className="jingle-score-column">
+          <NoteEditor
+            notes={original}
+            selectedNoteId={selectedNoteId}
+            onAdd={addNote}
+            onClear={clearScore}
+            onUpdate={updateNote}
+            onToggleTie={toggleTie}
+          />
           {tracks.map((track, index) => (
             <section
               className="jingle-track-card"
@@ -345,14 +402,6 @@ export default function JingleTweakerApp() {
               to begin.
             </p>
           )}
-          <NoteEditor
-            notes={original}
-            selectedNoteId={selectedNoteId}
-            onAdd={addNote}
-            onClear={clearScore}
-            onUpdate={updateNote}
-            onToggleTie={toggleTie}
-          />
         </div>
 
         <VariationToolbox

@@ -1,6 +1,9 @@
 export const TICKS_PER_BAR = 32;
 export const BAR_COUNT = 4;
 export const MAX_MELODY_TICKS = TICKS_PER_BAR * BAR_COUNT;
+export const MIN_PITCH_MIDI = 57;
+export const MAX_PITCH_MIDI = 84;
+export const MAX_PITCH_INTERVAL = 12;
 
 export const noteDurations = [
   { label: 'Whole', ticks: 32 },
@@ -39,12 +42,44 @@ const semitoneWeights = [
 ];
 
 export function createDefaultMelody(random = Math.random): MusicalNote[] {
-  return Array.from({ length: 16 }, (_, index) => ({
-    id: `note-${index + 1}`,
-    midi: scalePitches[Math.floor(random() * scalePitches.length)],
-    durationTicks: 8,
-    tieToNext: false,
-  }));
+  let previousPitch: number | undefined;
+  return Array.from({ length: 16 }, (_, index) => {
+    const previous = previousPitch;
+    const availablePitches =
+      previous === undefined
+        ? scalePitches
+        : scalePitches.filter(
+            (pitch) => Math.abs(pitch - previous) <= MAX_PITCH_INTERVAL,
+          );
+    const midi =
+      availablePitches[Math.floor(random() * availablePitches.length)];
+    previousPitch = midi;
+    return {
+      id: `note-${index + 1}`,
+      midi,
+      durationTicks: 8,
+      tieToNext: false,
+    };
+  });
+}
+
+export function getPitchBounds(
+  notes: MusicalNote[],
+  index: number,
+): { min: number; max: number } {
+  const minNeighbors = [notes[index - 1], notes[index + 1]].filter(
+    (note): note is MusicalNote => note !== undefined,
+  );
+  return {
+    min: Math.max(
+      MIN_PITCH_MIDI,
+      ...minNeighbors.map((note) => note.midi - MAX_PITCH_INTERVAL),
+    ),
+    max: Math.min(
+      MAX_PITCH_MIDI,
+      ...minNeighbors.map((note) => note.midi + MAX_PITCH_INTERVAL),
+    ),
+  };
 }
 
 export function getNoteName(midi: number): string {
@@ -104,17 +139,34 @@ export function tweakMelody(
 ): MusicalNote[] {
   if (notes.length === 0) return notes;
 
-  const selectedCount = 1 + Math.floor(random() * Math.min(4, notes.length));
+  const changedNotes = notes.map((note) => ({ ...note }));
+  const eligibleIndices = notes.flatMap((_, index) => {
+    const bounds = getPitchBounds(notes, index);
+    return bounds.min < bounds.max ? [index] : [];
+  });
+  if (eligibleIndices.length === 0) return changedNotes;
+
+  const selectedCount = 1 + Math.floor(random() * Math.min(4, eligibleIndices.length));
   const selectedIndices = chooseDistinctIndices(
     selectedCount,
-    notes.length,
+    eligibleIndices.length,
     random,
-  );
-  const changedNotes = notes.map((note) => ({ ...note }));
+  ).map((index) => eligibleIndices[index]);
 
   for (const index of selectedIndices) {
-    const direction = random() < 0.5 ? -1 : 1;
-    changedNotes[index].midi += direction * chooseSemitoneShift(random);
+    const bounds = getPitchBounds(changedNotes, index);
+    const note = changedNotes[index];
+    const maxDown = note.midi - bounds.min;
+    const maxUp = bounds.max - note.midi;
+    const shift = chooseSemitoneShift(random);
+    let direction = random() < 0.5 ? -1 : 1;
+    if ((direction < 0 ? maxDown : maxUp) === 0) {
+      direction *= -1;
+    }
+    const availableShift = direction < 0 ? maxDown : maxUp;
+    if (availableShift > 0) {
+      note.midi += direction * Math.min(shift, availableShift);
+    }
   }
 
   changedNotes.forEach((note, index) => {
