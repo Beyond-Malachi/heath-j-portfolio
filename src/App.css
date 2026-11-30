@@ -206,7 +206,8 @@
   max-width: 850px;
   font-size: 1.15rem;
   line-height: 1.7;
-  text-align: center;
+  text-align: justify;
+  text-align-last: left;
 }
 
 .contact-details {
@@ -251,7 +252,8 @@
   margin: 0 0 16px;
   font-size: 1.15rem;
   line-height: 1.7;
-  text-align: center;
+  text-align: justify;
+  text-align-last: left;
 }
 
 .about-projects-copy:last-child {
