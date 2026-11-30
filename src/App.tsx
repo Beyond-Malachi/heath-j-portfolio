@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import NumberPuzzleApp from './number-puzzle/NumberPuzzleApp';
 import SectorSimStudioApp from './sector-sim-studio/SectorSimStudioApp';
+import JingleTweakerApp from './jingle-tweaker/JingleTweakerApp';
 import './App.css';
 
 type ProjectLink = {
@@ -167,7 +168,14 @@ const projects: Project[] = [
   },
 ];
 
-type PageId = 'home' | 'blog' | 'number-puzzle' | 'app-2' | 'app-3';
+type PageId =
+  | 'home'
+  | 'blog'
+  | 'number-puzzle'
+  | 'app-2'
+  | 'jingle-tweaker'
+  | 'app-4'
+  | 'app-5';
 type Theme = 'light' | 'dark';
 
 const themeStorageKey = 'portfolio-theme';
@@ -177,7 +185,9 @@ const pages: { id: PageId; label: string }[] = [
   { id: 'blog', label: 'Blog' },
   { id: 'number-puzzle', label: 'Number Puzzle' },
   { id: 'app-2', label: 'Sector Sim Studio' },
-  { id: 'app-3', label: 'App 3' },
+  { id: 'jingle-tweaker', label: 'Jingle Tweaker' },
+  { id: 'app-4', label: 'App 4' },
+  { id: 'app-5', label: 'App 5' },
 ];
 
 function getSavedTheme(): Theme {
@@ -417,14 +427,15 @@ function DisplayPortfolioHomepage() {
           <NumberPuzzleApp theme={theme} />
         ) : activePage === 'app-2' ? (
           <SectorSimStudioApp />
+        ) : activePage === 'jingle-tweaker' ? (
+          <JingleTweakerApp />
         ) : (
           <section className="standalone-page content-section">
-            <p className="eyebrow">App 3</p>
-            <h1>App 3</h1>
+            <p className="eyebrow">{activePage === 'app-4' ? 'App 4' : 'App 5'}</p>
+            <h1>{activePage === 'app-4' ? 'App 4' : 'App 5'}</h1>
             <p className="development-status">Pending</p>
             <p>
-              This page is reserved for a future app of a similar level of
-              complexity to the Number Puzzle.
+              This page is reserved for a future app.
             </p>
           </section>
         )}

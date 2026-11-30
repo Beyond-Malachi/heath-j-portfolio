@@ -4,10 +4,10 @@ A React and TypeScript portfolio site built with Vite.
 
 ## Pages
 
-The top navigation links to five hash-addressable pages: `#home`, `#blog`,
-`#number-puzzle`, `#app-2` (Sector Sim Studio), and `#app-3`. The same
-navigation and Return to Top link are available on every page. Blog and App 3
-are under development.
+The top navigation links to hash-addressable pages for Home, Blog, Number
+Puzzle, Sector Sim Studio, Jingle Tweaker, App 4, and App 5. The same
+navigation and Return to Top link are available on every page. Blog, App 4,
+and App 5 are under development.
 
 The Number Puzzle page embeds the Psychometric Pattern Pilot app. It includes
 five difficulty levels, hints and answer explanations, an on-screen calculator,
@@ -31,6 +31,13 @@ demo. App state lives in React memory and is cleared when the page is refreshed
 or left; the app does not use browser storage or authentication. Its warm,
 paper-and-coffee interface is intentionally distinct from the rest of the
 portfolio.
+
+Jingle Tweaker is an in-session melody sketchpad under
+`src/jingle-tweaker/`. It starts with a generated four-bar treble-clef melody,
+supports manual note entry and ties, plays melodies with browser audio, and
+creates up to three cycling melody or rhythm variations. Its score and
+variations are held in React memory and are cleared when the page is refreshed
+or left. Chord suggestions and export options are planned for later versions.
 
 ### OpenAI roleplay integration
 
@@ -76,7 +83,8 @@ npm test
 The suites under `test/number-puzzle/` cover calculator numeric limits, puzzle
 difficulty and generation boundaries, and progress history and persistence.
 The suite under `test/sector-sim-studio/` covers local elicitation responses
-and feedback scoring.
+and feedback scoring. The suite under `test/jingle-tweaker/` covers four-bar
+melody generation, pitch changes, and rhythm conservation.
 
 ## Project links and media
 

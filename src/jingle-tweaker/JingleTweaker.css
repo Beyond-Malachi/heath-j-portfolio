@@ -1,0 +1,477 @@
+.jingle-app {
+  max-width: 1440px;
+  margin-top: 20px;
+}
+
+.jingle-heading {
+  max-width: 780px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.jingle-heading h1 {
+  margin: 0 0 8px;
+  color: var(--font-secondary-color);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.jingle-heading > p:last-child {
+  margin: 0;
+  color: var(--font-tertiary-color);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.jingle-eyebrow {
+  margin: 0 0 5px;
+  color: var(--font-highlight-color);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.jingle-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  align-items: start;
+  gap: 20px;
+}
+
+.jingle-score-column {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.jingle-track-card,
+.jingle-editor,
+.jingle-toolbox,
+.jingle-empty-variations {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--surface-color);
+  box-shadow: 0 5px 18px var(--shadow-color);
+}
+
+.jingle-track-card {
+  min-width: 0;
+  padding: 18px;
+}
+
+.jingle-track-heading,
+.jingle-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.jingle-track-heading h2,
+.jingle-editor-heading h2,
+.jingle-toolbox h2 {
+  margin: 0;
+  color: var(--font-secondary-color);
+  font-size: 1.28rem;
+}
+
+.jingle-session-badge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--font-tertiary-color);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.jingle-track-content {
+  min-width: 0;
+}
+
+.jingle-score-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-color);
+  scrollbar-color: var(--trim-color) transparent;
+}
+
+.jingle-score {
+  display: block;
+  width: 100%;
+  min-width: 800px;
+  color: var(--font-main-color);
+}
+
+.jingle-staff-line,
+.jingle-bar-line,
+.jingle-ledger-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.9;
+  opacity: 0.68;
+}
+
+.jingle-bar-line {
+  stroke-width: 1.2;
+  opacity: 0.9;
+}
+
+.jingle-measure-number {
+  fill: var(--font-tertiary-color);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.jingle-treble-clef {
+  fill: var(--font-main-color);
+  font-family: 'Noto Music', 'Segoe UI Symbol', serif;
+  font-size: 52px;
+}
+
+.jingle-note {
+  color: var(--font-main-color);
+  outline: none;
+}
+
+.jingle-note-hit-area {
+  fill: transparent;
+  stroke: none;
+}
+
+.jingle-note.is-interactive {
+  cursor: pointer;
+}
+
+.jingle-note:focus-visible .jingle-note-head,
+.jingle-note.is-selected .jingle-note-head {
+  stroke: var(--font-highlight-color);
+  stroke-width: 2.4;
+}
+
+.jingle-note-stem,
+.jingle-note-flag,
+.jingle-note-head,
+.jingle-tie-line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.jingle-note-stem,
+.jingle-note-flag,
+.jingle-note-head {
+  fill: currentColor;
+}
+
+.jingle-note-head[data-open='true'] {
+  fill: var(--bg-color);
+  stroke-width: 1.8;
+}
+
+.jingle-tie-line {
+  fill: none;
+  stroke-width: 1.15;
+}
+
+.jingle-accidental {
+  fill: currentColor;
+  font-family: 'Segoe UI Symbol', serif;
+  font-size: 17px;
+}
+
+.jingle-score-empty {
+  fill: var(--font-tertiary-color);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.jingle-player {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.jingle-play-button,
+.jingle-primary-button,
+.jingle-secondary-button,
+.jingle-clear-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.jingle-play-button,
+.jingle-primary-button {
+  padding: 8px 14px;
+  background: var(--font-highlight-color);
+  color: var(--font-light-on-dark-color);
+}
+
+.jingle-play-button:hover,
+.jingle-primary-button:hover {
+  filter: brightness(0.94);
+}
+
+.jingle-play-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.jingle-slider-label {
+  display: flex;
+  min-width: 0;
+}
+
+.jingle-slider-label input {
+  width: 100%;
+  accent-color: var(--font-highlight-color);
+  cursor: pointer;
+}
+
+.jingle-slider-label input:disabled {
+  cursor: not-allowed;
+}
+
+.jingle-time {
+  min-width: 82px;
+  color: var(--font-tertiary-color);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.jingle-playback-error {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.jingle-toolbox {
+  position: sticky;
+  top: 78px;
+  padding: 22px;
+}
+
+.jingle-toolbox > p:not(.jingle-eyebrow, .jingle-slot-status, .jingle-future-note) {
+  margin: 10px 0 18px;
+  color: var(--font-tertiary-color);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.jingle-tool-buttons {
+  display: grid;
+  gap: 10px;
+}
+
+.jingle-tool-buttons button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-color);
+  color: var(--font-secondary-color);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.jingle-tool-buttons button:hover,
+.jingle-tool-buttons button:focus-visible {
+  border-color: var(--font-highlight-color);
+  outline: none;
+}
+
+.jingle-tool-buttons button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.jingle-tool-buttons span {
+  font-weight: 800;
+}
+
+.jingle-tool-buttons small {
+  color: var(--font-tertiary-color);
+  line-height: 1.4;
+}
+
+.jingle-slot-status {
+  margin: 16px 0 0;
+  color: var(--font-secondary-color);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.jingle-future-note {
+  margin: 14px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--border-color);
+  color: var(--font-tertiary-color);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.jingle-empty-variations {
+  margin: 0;
+  padding: 18px;
+  color: var(--font-tertiary-color);
+  font-size: 0.94rem;
+  text-align: center;
+}
+
+.jingle-editor {
+  padding: 18px;
+}
+
+.jingle-editor-heading {
+  align-items: flex-end;
+}
+
+.jingle-editor-heading > span {
+  color: var(--font-tertiary-color);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.jingle-editor-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.jingle-editor-fields label {
+  display: grid;
+  gap: 4px;
+  color: var(--font-tertiary-color);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.jingle-editor-fields select {
+  min-height: 38px;
+  padding: 6px 26px 6px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--surface-color);
+  color: var(--font-main-color);
+  font: inherit;
+}
+
+.jingle-primary-button,
+.jingle-secondary-button,
+.jingle-clear-button {
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 0.87rem;
+}
+
+.jingle-secondary-button {
+  border-color: var(--border-color);
+  background: var(--surface-color);
+  color: var(--font-secondary-color);
+}
+
+.jingle-clear-button {
+  border-color: var(--border-color);
+  background: transparent;
+  color: var(--font-tertiary-color);
+}
+
+.jingle-secondary-button:hover,
+.jingle-clear-button:hover {
+  border-color: var(--font-highlight-color);
+}
+
+.jingle-editor-help,
+.jingle-editor-message {
+  margin: 10px 0 0;
+  color: var(--font-tertiary-color);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.jingle-editor-message {
+  min-height: 1.2em;
+  color: #b42318;
+}
+
+.jingle-measure-note {
+  margin: 16px 0 0;
+  color: var(--font-tertiary-color);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .jingle-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jingle-toolbox {
+    position: static;
+    order: -1;
+  }
+
+  .jingle-tool-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jingle-score {
+    min-width: 900px;
+  }
+}
+
+@media (max-width: 560px) {
+  .jingle-app {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .jingle-toolbox,
+  .jingle-track-card,
+  .jingle-editor {
+    padding: 14px;
+  }
+
+  .jingle-tool-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .jingle-player {
+    grid-template-columns: auto minmax(50px, 1fr);
+    gap: 9px;
+  }
+
+  .jingle-time {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .jingle-editor-heading {
+    align-items: flex-start;
+  }
+
+  .jingle-editor-heading > span {
+    max-width: 130px;
+  }
+}
