@@ -71,7 +71,7 @@ function ProjectMediaViewer({ media }: { media: ProjectMedia[] }) {
 
   return (
     <div className="project-media-list">
-      {media.slice(0, 3).map((item) => (
+      {media.map((item) => (
         <figure
           className="project-media-item"
           key={
@@ -105,8 +105,9 @@ interface Project {
   title: string;
   description: string;
   details: string;
-  status: 'Pending';
+  status?: 'Pending';
   links: ProjectLink[];
+  showLinks?: boolean;
   media: ProjectMedia[];
 }
 
@@ -151,9 +152,38 @@ const projects: Project[] = [
       'Dictionary management and word tools with multiple built-in games.',
     details:
       'A C++ application with dictionary management, word management, and multiple built-in word games. A binary search tree supports efficient word lookups. The procedural version provides dictionary tools; the object-oriented version adds the word games.',
-    status: 'Pending',
+    showLinks: false,
     links: [],
-    media: [],
+    media: [
+      {
+        type: 'image',
+        src: '/media/projects/dict/displayEnt.bmp',
+        title: 'Dictionary entry display',
+        alt: 'Dictionary entry display from the application',
+      },
+      {
+        type: 'image',
+        src: '/media/projects/dict/gap_game.bmp',
+        title: 'Gap game',
+        alt: 'Gap game from the word game application',
+      },
+      {
+        type: 'image',
+        src: '/media/projects/dict/searchdle_cheat.bmp',
+        title: 'Searchdle helper',
+        alt: 'Searchdle helper from the application',
+      },
+      {
+        type: 'youtube',
+        videoId: '13maXLyg2g4',
+        title: 'Dictionary and word game application video 1',
+      },
+      {
+        type: 'youtube',
+        videoId: 'DA_oi33o4BE',
+        title: 'Dictionary and word game application video 2',
+      },
+    ],
   },
   {
     id: 'tumour-classification',
@@ -425,9 +455,11 @@ function DisplayPortfolioHomepage() {
                     >
                       <span className="project-option-title">
                         <span>{project.title}</span>
-                        <span className="project-option-status">
-                          {project.status}
-                        </span>
+                        {project.status && (
+                          <span className="project-option-status">
+                            {project.status}
+                          </span>
+                        )}
                       </span>
                       <span className="project-option-description">
                         {project.description}
@@ -439,7 +471,9 @@ function DisplayPortfolioHomepage() {
                 <article className="project-details" aria-live="polite">
                   <header className="project-detail-heading">
                     <p className="eyebrow">
-                      {selectedProject.status} · Project overview
+                      {selectedProject.status
+                        ? `${selectedProject.status} · Project overview`
+                        : 'Project overview'}
                     </p>
                     <h3>{selectedProject.title}</h3>
                   </header>
@@ -449,28 +483,30 @@ function DisplayPortfolioHomepage() {
                     <p>{selectedProject.details}</p>
                   </section>
 
-                  <section className="project-detail-section">
-                    <h4>Project links</h4>
-                    {selectedProject.links.length > 0 ? (
-                      <ul className="project-links">
-                        {selectedProject.links.map((link) => (
-                          <li key={link.url}>
-                            <a
-                              href={link.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {projectLinkLabels[link.type]}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="section-placeholder">
-                        Project links will be added here when available.
-                      </p>
-                    )}
-                  </section>
+                  {selectedProject.showLinks !== false && (
+                    <section className="project-detail-section">
+                      <h4>Project links</h4>
+                      {selectedProject.links.length > 0 ? (
+                        <ul className="project-links">
+                          {selectedProject.links.map((link) => (
+                            <li key={link.url}>
+                              <a
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {projectLinkLabels[link.type]}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="section-placeholder">
+                          Project links will be added here when available.
+                        </p>
+                      )}
+                    </section>
+                  )}
 
                   <section className="project-detail-section">
                     <h4>Project media</h4>
